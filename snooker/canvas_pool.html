@@ -1,0 +1,50 @@
+<html>
+    <head>
+        <title>Pool Table on HTML Canvas</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script type="text/javascript" src="canvas_pool.js"></script>
+    </head>
+    <body onload='init_pool_table( "pool_table")'>
+        <H1>Pool Table on HTML Canvas</H1>
+	This page contains the results of some experimentation with Javascript
+	and the HTML Canvas element. Please select an option:
+        <p>
+        <table><tr>
+        <td><form onclick='init_pool_table("pool_table")'>
+            <input type='radio' name='pool_table_game' value='9 Ball' checked=1>9 Ball</input>
+            <input type='radio' name='pool_table_game' value='8 Ball'>8 Ball</input>
+            <input type='radio' name='pool_table_game' value='2 Ball'>2 Ball</input>
+            <input type='radio' name='pool_table_game' value='1 Ball'>1 Ball</input>
+            <input type='radio' name='pool_table_game' value='0 Ball'>Empty Table</input>
+            <input type='radio' name='pool_table_game' value='Rules'>User Guide</input>
+            <input type='radio' name='pool_table_game' value='Source'>View Source Code</input>
+        </form></td>
+        <td width=40></td>
+        <td>Player 1:<br><form onclick='set_player_type("player1_type", 0)'>
+            <input type='radio' name='player1_type' value='Human' checked=1>Human</input>
+            <br>
+            <input type='radio' name='player1_type' value='Computer'>Computer</input>
+        </form>
+        <td>Player 2:<br><form onclick='set_player_type("player2_type", 1)'>
+            <input type='radio' name='player2_type' value='Human' checked=1>Human</input>
+            <br>
+            <input type='radio' name='player2_type' value='Computer'>Computer</input>
+        </form></td>
+        <td><form onclick='set_debug_mode("debug_mode")'>
+            <input type='checkbox' name='debug_mode' value='debug'>Debug</input>
+        </form></td>
+        </tr></table>
+
+        <div id="pool_table">Select a game to begin</div>
+        <p>
+        <hr>
+        <div id="msg"></div>
+        <hr>
+	&copy; 2009, Dave Whipp. Comments/suggestions/bugs: please feel free to <a href="mailto:canvas_pool@dave.whipp.name">contact me</a>
+	<br>
+        Updated Nov 2013 to add a rather simple example of a computer player
+        (plus a few tests).
+	<br>
+        <a href="/">Home</a>
+    </body>
+</html>

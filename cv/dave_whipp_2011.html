@@ -1,0 +1,127 @@
+<HTML>
+
+<HEAD>
+  <BASE href="http://dave.whipp.name">
+  <TITLE>Resume of David Whipp</TITLE>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</HEAD>
+
+<BODY bgcolor="wheat">
+  <H1>Resume of David Whipp</H1>
+
+  <UL>
+    <LI><B>Address:</B> Santa Clara. CA.
+    <LI><B>Email:</B> <A HREF="mailto:dave@whipp.name">dave@whipp.name</A>
+    <LI><B>Web:</B> <A HREF="http://dave.whipp.name">http://dave.whipp.name</A>
+  </UL>
+
+  <H2><A NAME="emp"></A>Employment</H2>
+
+  <H3>April 2003 - Jan 2011: <a href=http://nvidia.com>NVIDIA Corp</a>, Santa Clara, CA.</H3>
+
+  <B>Job Title:</B> Verification Architect<p>
+
+  At NVIDIA I enjoy a challenging role developing the framework, flows, and tools used by verification teams verifying our Graphics Processors (GPUs)
+
+  <ul>
+    <li>Created, maintained, and supported a flexible unit verification environment that handles the diverse set of units found in a GPU, including support for legacy units and exploration of future flows. An important architectural consideration is the balance of diversity against the desire to standardize: promoting innovation while avoiding stagnation.
+    <li>"Agressive evolution" of in-house specification tool to enable detailed definition of the structure and interactions of design units (an example of an ESL tool). This includes a transaction level assertions library
+    <li>Maintained, supported, and evolved the simulation kernel of our transaction models. Whilst this is not yet SystemC, I have attempted to align our semantics with that standard while maintaining support for legacy models. Includes PLI cosim library that ensures stable event ordering across the interface irrespective of event ordering within the Verilog simulator.
+    <li>Created and supported PLI application to support context-switch testing methodology (including handling of deficiencies in different simulator and language versions)
+    <li>Created random assembly-level code generator to test video processing core
+    <li>Created SystemVerilog framework, on top of VMM, to take advantage of our ESL interface definition langauge.
+    <li>Verified (unit-level) MMU using graph-walking approach (using Breker's Trek) on top of our vmm testbench environment
+    <li>Created interactive coverage browser (using AJAX) as a front end to Synopsys URG reports.
+  </ul>
+
+  <H3>November 2000 - March 2003: <a href=http://www.fast-chip.com>Fast-Chip</a>, Sunnyvale. CA.</H3>
+
+  Verification Lead for Network Packet Classifier ASIC
+
+  <ul>
+    <li>Created and maintained transaction-based testbench, written in Perl using <a href=http://www.greenl.com>GreenLight</a>'s "Pivot".
+    <li>Enhanced an existing C-simulator from a algorithmic model to a transaction model, made cycle accurate with feedback from RTL.
+  </ul>
+
+
+  <H3>January 1999 - October 2000: <a href=http://www.infineon.com/tricore>Infineon Technologies Corp.</a> San Jose. CA. </H3>
+
+  Verification of TriCore: a hibrid CPU+DSP embedded core
+
+  <UL>
+    <LI>Porting &amp; productization of cycle level model (of uC core).
+    <LI>Performance modeling for branch prediction and cache configuration.
+    <LI>Verification of Cache Controller and FPU coprocessor.
+    <LI>Created regression system using LSF
+  </UL>
+  <H3>August 1998 - January 1999: Siemens AG, Munich, Germany. </H3>
+  <UL>
+    <LI>Testing of automotive microcontroller: memories and scan chains. 
+  </UL>
+
+
+  <H3>1989 - July 1998: GEC Plessey Semiconductor, Plymouth, UK.</H3>
+  <UL>
+    <LI>SOC methodology creation using ARM cores
+      <LI>Microcell library characterization
+  </UL>
+
+  <H2><A NAME="papers"></A>Papers and Presentations</H2>
+
+  A full list of DV-related papers and presentations are <a href="/dv">here</a>. Some highlights:
+
+  <DL>
+    <DT>"Transaction Assertions in an Interface Definition Language"
+    <DD>Paper and Presentation at DesignCon 2008 (<a href="/dv/designcon2008_paper.doc">link</a>)
+
+    <DT>"Traceability: from Transactions to RTL"
+    <DD>Presentation at ICCAD06 (<a href="/dv/DaveWhipp_ICCAD06_traceability.ppt">link</a>)
+
+    <DT>"A Multiparadigm Verification Flow"
+    <DD>Paper and Presentation at DesignCon 2006 (<a href="/dv/multiparadigm_flow.doc">link</a>)
+
+    <DT>"Experiences with RTL-Synchronized Transaction Reference Models" 
+    <DD>Paper and Presentation at DesignCon 2003 (<a href="/dv/dcon03east">link</a>)
+  </DL>
+
+  I have been chair of the Verification Track at DesignCon from 2004 to present.
+
+
+  <H2><A NAME="edu"></A>Education</H2>
+  <H3>1989 - 1993: UMIST, Manchester</H3>
+  <UL>
+    <LI>First Class Honours degree of MEng in Microelectronic Systems Engineering.
+  </UL>
+
+  <H2><A NAME="skills"></A>Tools and Techniques</H2>
+  <DL>
+
+    <DT>Programming Languages
+    <DD>C++ (including metatemplate programming)
+    <DD>Perl (strong Perl5 coding, with good understanding of upcoming <a href="/sw/perl6">Perl6</a>)
+    <DD>Verilog and SystemVerilog (focus on testbench subset)
+    <DD>UML (and its predecessors such as Shlaer-Mellor OOA -- <a href="/sw/smug1997.pdf">paper</a>)
+    <DD>Javascript, Java, SQL, PHP, and related web technologies
+
+    <DT>Verification Architecture
+    <DD>Testbench architecture (including transaction assertions and coverage)
+    <DD>ESL Methodology
+    <DD>Object oriented design
+    <DD>Architecture for reliable distributed build systems
+    <DD>Metrics gathering and analyais
+
+
+    <DT>Miscellaneous 
+    <DD>Perforce, Clearcase, CVS, SCCS version control systems
+    <DD>Non-trivial PLI programming (using VPI)
+    <DD>Z80, ARM, TriCore assembler programming
+  </DL>
+
+  <BR>
+
+  <HR>
+  <A HREF=/>Home</A>.   
+
+</BODY>
+
+</HTML>

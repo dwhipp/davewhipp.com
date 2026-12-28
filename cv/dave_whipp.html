@@ -1,0 +1,124 @@
+<HTML>
+
+<HEAD>
+  <BASE href="http://dave.whipp.name">
+  <TITLE>Resume of David Whipp</TITLE>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</HEAD>
+
+<BODY bgcolor="wheat">
+  <H1>Resume of David Whipp</H1>
+
+  <UL>
+    <LI><B>Address:</B> San Jose, CA.
+    <LI><B>Email:</B> <A HREF="mailto:dave@whipp.name">dave@whipp.name</A>
+    <LI><B>Web:</B> <A HREF="http://dave.whipp.name">http://dave.whipp.name</A>
+  </UL>
+
+  <H2><A NAME="emp"></A>Employment</H2>
+
+  <H3>Jan 2011 - Current: <a href=http://google.com>Google</a>, Mountain View, CA.</H3>
+
+  <B>Job Title:</B> Software Engineer<p>
+
+  At Google I enjoy a challenging role, leading projects in the areas of natural language understanding and dialog systems: part of the intersection of Googles Search and Android product areas.
+
+  <p>
+
+  As a 20% project, added <a href=http://developers.google.com/chart/interactive/docs/gallery/intervals>intervals</a> (error bars) to the Google Charts API.
+
+  <H3>April 2003 - Jan 2011: <a href=http://nvidia.com>NVIDIA Corp</a>, Santa Clara, CA.</H3>
+
+  <B>Job Title:</B> Verification Architect<p>
+
+  At NVIDIA I enjoy a challenging role developing the framework, flows, and tools used by verification teams verifying our Graphics Processors (GPUs)
+
+  <ul>
+    <li>Created, maintained, and supported a flexible unit verification environment that handles the diverse set of units found in a GPU, including support for legacy units and exploration of future flows. An important architectural consideration is the balance of diversity against the desire to standardize: promoting innovation while avoiding stagnation.
+    <li>"Agressive evolution" of in-house specification tool to enable detailed definition of the structure and interactions of design units (an example of an ESL tool). This includes a transaction level assertions library
+    <li>Maintained, supported, and evolved the simulation kernel of our transaction models. Whilst this is not yet SystemC, I have attempted to align our semantics with that standard while maintaining support for legacy models. Includes PLI cosim library that ensures stable event ordering across the interface irrespective of event ordering within the Verilog simulator.
+    <li>Created and supported PLI application to support context-switch testing methodology (including handling of deficiencies in different simulator and language versions)
+    <li>Created random assembly-level code generator to test video processing core
+    <li>Created SystemVerilog framework, on top of VMM, to take advantage of our ESL interface definition langauge.
+    <li>Verified (unit-level) MMU using graph-walking approach (using Breker's Trek) on top of our vmm testbench environment
+    <li>Created interactive coverage browser (using AJAX) as a front end to Synopsys URG reports.
+  </ul>
+
+  <H3>Prior to 2003</H3>
+
+  <DL>
+    <DT>November 2000 - March 2003: <a href=http://www.fast-chip.com>Fast-Chip</a>, Sunnyvale. CA.
+    <DD>Verification Lead for Network Packet Classifier ASIC
+    <DD>Created and maintained transaction-based testbench, written in Perl using <a href=http://www.greenl.com>GreenLight</a>'s "Pivot".
+    <DD>Enhanced an existing C-simulator from a algorithmic model to a transaction model, made cycle accurate with feedback from RTL.
+
+    <DT>January 1999 - October 2000: <a href=http://www.infineon.com/tricore>Infineon Technologies Corp.</a> San Jose. CA.
+    <DD>Verification of TriCore: a hibrid CPU+DSP embedded core
+    <DD>Porting &amp; productization of cycle level model (of uC core).
+    <DD>Performance modeling for branch prediction and cache configuration.
+    <DD>Verification of Cache Controller and FPU coprocessor.
+
+    <DT>August 1998 - January 1999: Siemens AG, Munich, Germany.
+    <DD>Testing of automotive microcontroller: memories and scan chains.
+
+    <DT>1989 - July 1998: GEC Plessey Semiconductor, Plymouth, UK.
+    <DD>SOC methodology using ARM cores
+    <DD>Microcell library characterization
+  </DL>
+
+  <H2><A NAME="papers"></A>Papers and Presentations</H2>
+
+  A full list of DV-related papers and presentations are <a href="/dv">here</a>. Some highlights:
+
+  <DL>
+    <DT>"Transaction Assertions in an Interface Definition Language"
+    <DD>Paper and Presentation at DesignCon 2008 (<a href="/dv/designcon2008_paper.doc">link</a>)
+
+    <DT>"Traceability: from Transactions to RTL"
+    <DD>Presentation at ICCAD06 (<a href="/dv/DaveWhipp_ICCAD06_traceability.ppt">link</a>)
+
+    <DT>"A Multiparadigm Verification Flow"
+    <DD>Paper and Presentation at DesignCon 2006 (<a href="/dv/multiparadigm_flow.doc">link</a>)
+
+    <DT>"Experiences with RTL-Synchronized Transaction Reference Models"
+    <DD>Paper and Presentation at DesignCon 2003 (<a href="/dv/dcon03east">link</a>)
+  </DL>
+
+  Working on the field of Design Verification, I chaired the Verification Track at DesignCon from 2004 to 2011.
+
+  <H2><A NAME="edu"></A>Education</H2>
+  <H3>1989 - 1993: UMIST, Manchester</H3>
+  <UL>
+    <LI>First Class Honours degree of MEng in Microelectronic Systems Engineering.
+  </UL>
+
+  <H2><A NAME="skills"></A>Tools and Techniques</H2>
+  <DL>
+    <DT>Software Engineering and Management
+    <DD>Strong coding skills (recently, mostly C++, Python, and Javascript).
+    <DD>Maintaining code quailty through code reviews and design discussions.
+    <DD>Mentoring and coaching: understanding how to give feedback in differing situations.
+
+    <DT>Programming Languages (maybe a little rusty on some)
+    <DD>C++ (including metatemplate programming)
+    <DD>Perl (strong Perl5 coding, with good understanding of upcoming <a href="/sw/perl6">Perl6</a>)
+    <DD>Verilog and SystemVerilog (focus on testbench subset)
+    <DD>Javascript, Java, SQL, PHP, and related web technologies
+    <DD>ARM, Z80 assembly languages
+
+    <DT>ASIC Design Verification Architecture
+    <DD>Testbench architecture (including transaction assertions and coverage)
+    <DD>ESL Methodology
+    <DD>Object oriented design
+    <DD>Architecture for reliable distributed build systems
+    <DD>Metrics gathering and analyais
+  </DL>
+
+  <BR>
+
+  <HR>
+  <A HREF=/>Home</A>.
+
+</BODY>
+
+</HTML>

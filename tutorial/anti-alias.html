@@ -1,0 +1,288 @@
+<html ng-app>
+  <head>
+    <title>Explore Anti Aliasing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta property="og:title" content="Explore Anti Aliasing" />
+    <meta property="og:image" content="anti-alias.png" />
+    <meta property="og:description" content="Use this interactive demo to understand how anti aliasing smoothes lines and edges."/>
+    <script src="http://code.angularjs.org/angular-1.0.0rc10.min.js"></script>
+    <script type="text/javascript">
+      (function() {
+       var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
+       po.src = 'https://apis.google.com/js/plusone.js';
+       var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
+       })();
+     </script>
+    <script type="text/javascript">
+      function MyApp($scope) {
+        $scope.pixel_size = 11;
+        $scope.cell_size = 13;
+        $scope.num_cols = 30;
+        $scope.num_rows = 30;
+        $scope.dynamic_range = 60;
+
+        $scope.x_axis = {'min': -15, 'max':15};
+        $scope.y_axis = {'min': -15, 'max':15};
+        $scope.func = "x*x + y*y < 100";
+
+        $scope.sampling_radius = 0;
+        $scope.num_samples = 1;
+
+        $scope.prev_func = "";
+        $scope.matrix = [];
+        $scope.columns = function() {
+          while ($scope.matrix.length < $scope.num_cols) {
+            $scope.matrix.push([]);
+          }
+          while ($scope.matrix.length > $scope.num_cols) {
+            $scope.matrix.pop();
+          }
+          for (var col = 0; col < $scope.num_cols; ++col) {
+            var column = $scope.matrix[col];
+            while (column.length < $scope.num_rows) {
+              var item = {col:col, row:column.length};
+              column.push(item);
+            }
+            while (column.length > $scope.num_rows) {
+              column.pop();
+            }
+          }
+          return $scope.matrix;
+        }
+
+        $scope.sample = function(row,col) {
+          var x_span = $scope.x_axis.max - $scope.x_axis.min;
+          var y_span = $scope.y_axis.max - $scope.y_axis.min;
+          var x = col * x_span / $scope.num_cols + $scope.x_axis.min;
+          var y = row * y_span / $scope.num_rows + $scope.y_axis.min;
+          if ($scope.func != $scope.prev_func) {
+            $scope.func_obj = new Function("x", "y", "return (" + $scope.func + ");");
+            $scope.prev_func = $scope.func;
+          }
+          return $scope.func_obj(x,y) ? 1 : 0;
+        }
+
+        $scope.get_samples = function(pixel, cb) {
+          var num_samples = 1;
+          if ($scope.num_samples > 1) {
+            num_samples = $scope.num_samples;
+          }
+          var radius = 0;
+          if (num_samples > 1) {
+            radius = $scope.sampling_radius;
+          }
+          var center = (num_samples - 1) / 2;
+          var scale = num_samples == 1 ? 0 : 2 * radius / (num_samples - 1);
+          for (var i = 0; i < num_samples; ++i) {
+            for (var j = 0; j < num_samples; ++j) {
+              var col = pixel.col + (i-center) * scale;
+              var row = pixel.row + (j-center) * scale;
+              cb($scope.sample(row, col), row, col);
+            }
+          }
+        }
+
+        $scope.value = function(pixel) {
+          var total = 0;
+          var count = 0;
+          $scope.get_samples(pixel, function(value) {
+            total += value;
+            count++;
+          });
+          return total / count;
+        }
+
+        $scope.pixel_color = function(pixel) {
+          var value = 50 + $scope.dynamic_range * ($scope.value(pixel) - 0.5);
+          return "hsl(60, " + value + "%, " + value + "%)";
+        }
+
+        $scope.highlight = {
+          size: 200,
+          hidden: true,
+          row: 0,
+          col: 0,
+          grid: []
+        };
+
+        $scope.highlight.calc = function() {
+          var hl = $scope.highlight;
+          var radius = 1;
+          var num_samples = 1;
+          if ($scope.num_samples > 1) {
+            num_samples = $scope.num_samples;
+            if ($scope.sampling_radius > 0) {
+              radius = $scope.sampling_radius;
+            }
+          }
+          hl.pixel_radius = hl.size / 2 / num_samples;
+          var scale = (hl.size / 2 - hl.pixel_radius) / radius;
+          hl.radius = scale;
+          if (radius < 1) {
+              hl.pixel_radius *= radius;
+              hl.radius *= radius;
+              scale *= radius;
+          }
+
+
+          var index = 0;
+          $scope.get_samples({row:hl.row, col:hl.col}, function(value, row, col) {
+            if (hl.grid.length <= index) { hl.grid.push({}) }
+            var point = hl.grid[index];
+            var row = row - hl.row;
+            var col = col - hl.col;
+            point.x = hl.size/2 + col*scale;
+            point.y = hl.size/2 + row*scale;
+            if (value) {
+              point.color = 'yellow';
+            } else {
+              point.color = 'blue';
+            }
+            index++;
+          });
+          while (hl.grid.length > index) { hl.grid.pop() }
+        }
+      }
+    </script>
+  </head>
+
+  <body ng-controller="MyApp">
+    <h1>Anti Aliasing</h1>
+    Anti aliasing is a technique that makes shapes drawn by a computer look
+    better. A computer monitor -- or indeed a TV -- displays images as a grid of
+    points.
+    <p>If you draw a white line on a black background then you'd think that
+    each point would be either black, or white. Indeed, this is often the way
+    things work. But when you draw a diagonal line this way it forms "staircases" --
+    points stick out (or tuck in), ruining the illusion of a straight line.
+    <p>
+    The solution is to use shades of gray. Instead of coloring each point either
+    black or white the computer, internally, draws the line of a grid that is
+    finer than the monitor's display. It then colors the pixel on the monitor
+    with a brightness that depends on the number of points, on the finer grid,
+    that were black or white.
+    <p>
+    It turns out that it can help to include points, from the fine grid, that
+    you'd think would be associated with adjacent pixels. That is, the radius of
+    the sampling is greater than a single pixel. In the interactive demo, below,
+    you can play with both the radius, and the number of points to sample (i.e.
+    how much finer the fine grid is than the pixel grid) to see how this effects
+    the brightness of individual pixels.
+    <p>
+    Finally, you can play with the function that is used to draw the image. The
+    default is &quot;x*x + y*y &lt; 100&quot; which is the equation of a circle.
+    You might also try &quot;y&lt;3 * x&quot; which draws a straight edge, or
+    &quot;y &lt; 5 * x &amp;&amp; y &gt; 5 * x - 4&quot; to draw narrow line.
+    <hr>
+    <div ng-hide=true>
+      <p style="background-color:#800000; color:#ffff00; width: 50%">
+        Loading animation: if the static image doesn't go away almost
+        immediately then you're probably using an ancient
+        browser such as Internet Explorer, on which it doesn't work.
+      </p>
+      <img src=anti-alias.png alt="static screenshot for ancient browsers">
+    </div>
+    <div style="display: none" ng-style="{display:'block'}">
+      <label>Pixel size:</label>
+      <input type=number ng-model="pixel_size" min=1 max=99>
+      <label>Cell size:</label>
+      <input type=number ng-model="cell_size" min=1 max=99>
+      <label>Width:</label>
+      <input type=number ng-model="num_cols" min=1 max=80>
+      <label>Height:</label>
+      <input type=number ng-model="num_rows" min=1 max=50>
+      <label>Dynamic Range:</label>
+      <input type=number ng-model="dynamic_range" min=0 max=100>
+      <br>
+      X-axis:
+      <label>min:</label> <input type=number ng-model="x_axis.min">
+      <label>max:</label> <input type=number ng-model="x_axis.max">
+      <br>
+      Y-axis:
+      <label>min:</label> <input type=number ng-model="y_axis.min">
+      <label>max:</label> <input type=number ng-model="y_axis.max">
+      <br>
+      <label>Function:</label>
+      <input type=text size=40 ng-model="func">
+      <button ng-click="func = 'x*x + y*y < 100'">Circle</button>
+      <button ng-click="func = 'y < 3 * x'">Edge</button>
+      <button ng-click="func = 'y < 5 * x && y > 5 * x - 4'">Line</button>
+      <button ng-click="func = 'x*x + y*y < 100 && x*x + y*y > 85'">Ring</button>
+      <br>
+      Sampling:
+      <label>radius:</label>
+      <input type=number ng-model="sampling_radius" min=0 max=9.9 step=0.1>
+      <label>number of samples (per dimension):</label>
+      <input type=number ng-model="num_samples" min=1 max=20 step=1>
+      <button ng-click="sampling_radius=0; num_samples=1">None</button>
+      <button ng-click="sampling_radius=0.667; num_samples=3">3x3 grid</button>
+      <button ng-click="sampling_radius=1.6; num_samples=7">7x7 grid</button>
+      <button ng-click="sampling_radius=5; num_samples=15">Diffuse</button>
+      <br>
+      <table><tr>
+        <td>
+          <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+               style="background-color: #000080;
+                      width:{{cell_size*2*num_cols+20}};
+                      height: {{cell_size*2*num_rows+20}}"
+                      ng-mouseleave="highlight.hidden = true"
+                      >
+            <rect ng-hide="highlight.hidden"
+              x="{{2*highlight.col*cell_size+10}}"
+              y="{{2*highlight.row*cell_size+10}}"
+              width="{{cell_size*2}}"
+              height="{{cell_size*2}}"
+              fill="red"/>
+            <g ng-repeat="col in columns()">
+              <circle ng-repeat="pixel in col"
+                row="{{pixel.row}}"
+                col="{{pixel.col}}"
+                cx="{{(2*pixel.col+1)*cell_size+10}}"
+                cy="{{(2*pixel.row+1)*cell_size+10}}"
+                r="{{pixel_size}}"
+                fill="{{pixel_color(pixel)}}"
+                ng-mouseover="
+                  highlight.hidden = false;
+                  highlight.row = pixel.row;
+                  highlight.col = pixel.col;
+                  highlight.calc();"/>
+            </g>
+          </svg>
+        </td>
+        <td ng-hide="highlight.hidden">
+          Average Value:  {{(100 * value(highlight)).toPrecision(3)}}%
+          <br>
+          <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+               style="background-color: #008000; width:{{highlight.size}}; height:{{highlight.size}}">
+            <circle ng-repeat="pixel in highlight.grid"
+              cx="{{pixel.x}}"
+              cy="{{pixel.y}}"
+              r="{{highlight.pixel_radius * 0.8}}"
+              fill="{{pixel.color}}"/>
+            <circle cx="{{highlight.size/2}}", cy="{{highlight.size/2}}",
+              style="stroke: black; stroke-width: 2; fill-opacity: 0"
+              r="{{highlight.radius}}"/>
+          </svg>
+        </td>
+      </tr></table>
+    </div>
+    <hr>
+    This page was my first experiment with <a href=http://angularjs.org>AngularJS</a>,
+    a technology for better integrating html and javascript in a page.
+    <hr>
+    <table border=0 width=1000>
+      <tr>
+        <td width=400> Created June 2012 by
+          <a href="https://plus.google.com/108030325771614004712?rel=author">Dave Whipp</a>
+          <br>
+          (<a href=.>index</a>)
+          (<a href=/>home</a>)
+        </td>
+        <td width=300>
+          <a href=https://plus.google.com/108030325771614004712/posts/bRKfy5oWQ9C>Comments</a>
+        </td>
+        <td width=300><g:plusone></g:plusone></td>
+      </tr>
+    </table>
+  </body>
+</html>

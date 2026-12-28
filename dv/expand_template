@@ -1,0 +1,512 @@
+#!/usr/local/bin/perl
+################################################################################
+#
+# Dave Whipp, 14-Aug-98
+#
+# This script expands templates wich contain embeded perl statements.
+# Its output is a perl script which, when run, outputs the required text.
+# (you could pipe the script's output directly into a perl command.)
+#
+# The template starts in "PERL" mode which acts like standard perl.
+# Then a special keyword "__TEMPLATE__", at the start of a line, is
+# used to introduce a template section. The keyword my optionally be
+# followed by a quote style name. The current options are "default",
+# which acts as a "qq" style HERE document; and "meta", which acts
+# as a "q" style HERE script with the exception that an escaped
+# interpolation (i.e. "\$foo" or "\@") will interpolate.
+# 
+# This section can end with a "__PERL__" token; afterwhich standard perl
+# can be used again. Multiple __TEMPLATE__ sections are allowed.
+# 
+# text in the template section is interpretted as a perl print statement.
+# it therefore supports standard perl interpolation.
+# 
+# additionally, perl statments can be empedded using lines starting with
+# the cheracters "\:" (escape-colon should be intuitive for vi users).
+#
+# A "\\" at the start of a line is output as a single backslash.
+#
+# Lines starting with \# are ignored (are comments).
+#
+# A line ending with \# has its trailing newline character removed.
+#
+# NEW, added 24-Aug-98
+#
+# \! introduces a meta command.
+#
+# \! join defines a loop with a separate block which is used between each list entry:
+#
+#   \! join $var <list>
+#   \! join-using
+#   \! join-end
+#
+#   place text to separate list entries after the 'using' clause.
+#
+#   example:
+#
+#   PORT (
+#   \! join $port @ports
+#     $port{name} : $port{direction} $port{type}\#
+#   \! join-using
+#   ,
+#   \! join-end
+# 
+#   );
+#
+#   could be used to output a VHDL port declaration block
+#
+#
+#   25-Aug-98
+#
+#   \! extract $hash <label> ...
+#
+#   extracts a set of labels from the hash reference: $hash
+#   defines the extracted labels as variables.
+#
+#   e.g.
+#   \! extract $reg name address
+#
+#   would define $name as $reg->{name} and $address as $reg->{address}.
+#
+#
+#   5-Nov-98
+#
+#   \! list $var <list>
+#   \! list-last
+#   \! list-end
+#
+#   Used to iterate over a list; with a different template for the last element
+#   in that list. Like join, this could be used for a VHDL PORT declaration
+#
+#   example:
+#
+#   PORT (
+#   \! list $port @ports
+#     $port{name} : $port{direction} $port{type},
+#   \! list-last
+#     $port{name} : $port{direction} $port{type}
+#   \! list-end
+# 
+#   );
+#
+#   could be used to output a VHDL port declaration block
+#
+#
+#   24-Nov-98
+#
+#   \! extract-method $object [@]<label>[(...)]
+#
+#   Extracts a set of attributes from an object. If the label is prefixed
+#   by a '@' then the method is evaluated in list context; otherwise, scalar
+#   context is used. The result is put into a variable (list or scalar) with
+#   the name ofthe label. Optionally, parameters may be passed to the extract
+#   method.
+#
+#   e.g.
+#   \! extract-method $obj name @children salary("%.2e")
+#
+#   would define $name as $obj->name() and @children as $obj->children() and
+#   $salary as $obj->salary("%.2e")
+#
+#
+#   24-Nov-98
+#
+#   \! conditional \W
+#   \W ...
+#	\~W ...
+#
+#   This allows an expression to be associated with a single word-character.
+#   When that character is used as a start-of-line escape, the line is
+#   included in the output, conditionally on the result of the evaluated
+#   expression.
+#
+#
+#   25-Nov-98
+#
+#   generator info:
+#
+#     template: $generator_template
+#     date: $generator_date
+#     user: $generator_user
+#     host: $generator_host
+#
+#  also, generation of hashbang line
+#
+#
+#  8-Nov-2000
+#
+#  \'
+#
+#  lines prefixed with \' are interpolated as-if enclosed in single quotes
+#
+#
+#  15-Dec-2000
+#
+#  \! include <filename>
+#
+#  includes the named file, relative to the template's directory
+#
+#
+#  30-May-2001
+#
+#  __TEMPLATE__ [mode]
+#
+#  a mode, either "default", "text", or "meta" can be given for a template.
+# "default" acts as a double-quoted HERE document; "text" as single quoted.
+# "meta" is in between: single quoted except for escaped interpolations:
+# \$ and \@.
+#
+#
+#  6-Jun-2001
+#
+# \! indent [+|-] [guard-expression]
+#
+################################################################################
+
+use strict;
+use FileHandle;
+use Getopt::Long 'GetOptions';
+
+# global variables
+
+my $in_template_section = 0;
+my $interpolation_mode = "none";
+my $join_depth = 0;
+my $list_depth = 0;
+my @list_var = ();
+my %conditional_expression = ();
+my $current_template_mode = "default";
+my @file_handles=();
+
+
+# subroutines
+
+sub set_perl_mode
+{
+	print "__PERL__\n" unless ($interpolation_mode eq "none");
+	$interpolation_mode = "none";
+}
+
+sub set_template_mode
+{
+	return if ($interpolation_mode eq $current_template_mode);
+
+	print "__PERL__\n" unless ($interpolation_mode eq "none");
+
+	print '$__template__::indent = join("", @__template__::indent);' . "\n";
+	my $quote = ($current_template_mode eq "text") ? "'" : '"';
+	print '$__template__::text = <<' . $quote . '__PERL__' . $quote . ";" ;
+	print '$__template__::text =~ s/^/$__template__::indent/mg; ';
+	print 'print $__template__::text' , ";\n";
+
+	$interpolation_mode = $current_template_mode;
+}
+
+sub process_template
+{
+	my $filename = shift;
+	my $fh;
+
+	if ($filename ne "")
+	{
+		$fh = new FileHandle "<$filename" or die "can't read file: $filename. $!\n";
+	}
+	else
+	{
+		$fh = new FileHandle;
+		$fh->fdopen(*STDIN, "r");
+		$filename="";
+	}
+	while (<$fh>)
+	{
+		# ensure line ends with <cr>
+
+		chomp;
+		$_ .= "\n";
+
+		# now process it.
+
+		if (/^__TEMPLATE__/)
+		{
+			$in_template_section = 1;
+			set_perl_mode;
+			print ";\n";
+			if (/\s(\w+)/)
+			{
+				$current_template_mode = $1;
+				if ($current_template_mode !~ /^(none|default|text|meta)$/)
+				{
+					die "invalid template mode: $current_template_mode";
+				}
+			}
+		}
+		elsif (/^__PERL__/)
+		{
+			$in_template_section = 0;
+		}
+
+# ignore comment lines
+
+		elsif (m/^\\#/)
+		{
+			# ignore line
+		}
+
+# lines starting with \: are embedded perl
+
+		elsif (s/^\\://)
+		{
+			set_perl_mode;
+			print;
+		}
+
+# lines starting with \! are special
+
+		elsif (s/^\\!//)
+		{
+			chomp;
+			my ($cmd, $args) = split(" ", $_, 2);
+			if ($cmd eq "join")
+			{
+				$join_depth++;
+				my ($var, $list) = split(" ", $args, 2);
+				set_perl_mode;
+				print "\$__join_index__$join_depth = 0;\n";
+				print "\@__join_list__$join_depth = ($list);\n";
+				print "while (\$__join_index__$join_depth <= \$#__join_list__$join_depth)\n";
+				print "{\n";
+				print "  $var = \$__join_list__${join_depth}" . "[\$__join_index__$join_depth];\n";
+			}
+			elsif ($cmd eq "join-using")
+			{
+				set_perl_mode;
+				print "}\n";
+				print "continue\n";
+				print "{\n";
+				print "  if (++\$__join_index__$join_depth <= \$#__join_list__$join_depth)\n";
+				print "  {\n";
+				
+			}
+			elsif ($cmd eq "join-end")
+			{
+				$join_depth--;
+				set_perl_mode;
+				print "  }\n";
+				print "}\n";
+			}
+			elsif ($cmd eq "extract")
+			{
+				my ($var, @labels) = split(" ", $args);
+				substr($var, 0, 1) eq '$' or die "can only extract from anonymous hash: $var\n";
+				set_perl_mode;
+				foreach my $l (@labels)
+				{
+					print "\$$l = ${var}->{$l};\n";
+				}
+			}
+			elsif ($cmd eq "list")
+			{
+				$list_depth++;
+				my ($var, $list) = split(" ", $args, 2);
+				set_perl_mode;
+				print "\@__list_list__$list_depth = ($list);\n";
+				print "\$__list_last__$list_depth = pop \@__list_list__$list_depth;\n";
+				$list_var[$list_depth] = $var;
+				print "foreach $var (\@__list_list__$list_depth)\n";
+				print "{\n";
+			}
+			elsif ($cmd eq "list-last")
+			{
+				set_perl_mode;
+				print "}\n";
+				print "$list_var[$list_depth] = \$__list_last__$list_depth;\n"
+				
+			}
+			elsif ($cmd eq "list-end")
+			{
+				$list_depth--;
+			}
+			elsif ($cmd eq "conditional")
+			{
+				$args =~ s/(\w)\s+//;
+				$conditional_expression{$1} = $args;
+			}
+			elsif ($cmd eq "extract-method")
+			{
+				my ($var, $methods) = split(" ", $args, 2);
+				substr($var, 0, 1) eq '$' or die "can only extract methods from objects: $var\n";
+				set_perl_mode;
+				while ($methods =~ m/([@%]?)(\w+)(\(.*?\))?/g)
+				{
+					my $l = $2;
+					my $m = $2.$3;
+					my $p = $1 ? $1 : '$';
+					print "$p$l = ${var}->$m;\n";
+				}
+			}
+			elsif ($cmd eq "include")
+			{
+				set_perl_mode;
+				foreach my $inc_file (split(" ", $args))
+				{
+					push @file_handles, [$filename, $fh];
+					if ($inc_file !~ m/^\//)
+					{
+						$filename =~ s/[^\/]*$/$inc_file/;
+						$inc_file = $filename;
+					}
+					process_template($inc_file);
+					($filename, $fh) = @{pop @file_handles};
+				}
+			}
+			elsif ($cmd eq "indent")
+			{
+				set_perl_mode;
+				my @args = split(" ", $args);
+				if (@args == 0)
+				{
+					die "indent command requires at least";
+				}
+				if (@args == 1)
+				{
+					push @args, "1";
+				}
+				my $op = shift @args;
+				my $guard = join(" ", @args);
+				if ($op eq "+")
+				{
+					print 'push @__template__::indent, "\t"' . " if ($guard);\n";
+				}
+				elsif ($op eq "-")
+				{
+					print 'pop @__template__::indent' . " if ($guard);\n";
+				}
+				else
+				{
+					die "indent command requires first parameter: either '+' or '-'.";
+				}
+				print '$__template__::indent = join("", @__template__::indent);' . "\n";
+			}
+			else
+			{
+				die "unknown meta command: $cmd";
+			}
+		}
+
+# lines that begin with an escaped letter are conditional text
+
+		elsif (s/^\\(\~?)(\w)//)
+		{
+			my $if = $1 ? "unless" : "if";
+			my $cond = $2;
+			defined $conditional_expression{$cond} or die "$cond is not a valid conditonal";
+			set_perl_mode;
+			s/"/\\"/g;
+			s/\\#\n//;
+			my $quote = ($current_template_mode eq "text") ? "'" : '"';
+			if ($current_template_mode eq "meta")
+			{
+				s/(\\*)([\$\@])/${\( "\\" x (abs length($1)-1) )}$2/g
+			}
+			print "$if ($conditional_expression{$cond}) {\n";
+			chomp;
+			print "\tprint \$__template__::indent . $quote$_$quote . \"\\n\";\n";
+			print "}\n";
+		}
+
+# lines that begin with \' are interpolated with single quotes (i.e. no interpolation)
+
+		elsif (s/^\\'//)
+		{
+			set_perl_mode;
+			print "print '$_';\n";
+		}
+
+# if not in template section then just echo the line.
+
+		elsif (! $in_template_section)
+		{
+			set_perl_mode;
+			print;
+		}
+
+
+# Otherwise, the line is a simple text line within a template.
+
+		else
+		{
+
+# replace initial \\ with single backslash
+
+			s/^\\\\/\\/;
+
+# in meta-interpolation, reduce number of backslashed before $ or @;
+# or if none, add one;
+
+			if ($current_template_mode eq "meta")
+			{
+				s/(\\*)([\$\@])/${\( "\\" x (abs length($1)-1) )}$2/g
+			}
+
+# lines ending with \# have terminating newline supressed
+
+			if (s/\\#\n//)
+			{
+				s/"/\"/g;
+				if ($current_template_mode eq "text")
+				{
+					$_ = "print '$_';\n";
+				}
+				else
+				{
+					$_ = "print \"$_\";\n";
+				}
+				set_perl_mode;
+			}
+			else
+			{
+				set_template_mode;
+			}
+
+# now print the line
+
+			print;
+		}
+	}
+}
+
+#
+# main body
+#
+
+my $gen_hashbang = 1;
+my $gen_header = 1;
+GetOptions(
+	"hashbang!" => \$gen_hashbang,
+	"header!" => \$gen_header,
+);
+
+my $generator_template = $ARGV[0];
+unless (defined $generator_template) { $generator_template = "" }
+if ($gen_header) {
+$gen_hashbang and print "#!$^X -w\n";
+print "\$generator_template = '$generator_template';\n";
+print <<'HERE';
+$generator_date = localtime;
+$generator_user = getlogin || (getpwuid($<))[0] || "Unknown";
+use Sys::Hostname;
+$generator_host = Sys::Hostname::hostname;
+foreach ($generator_template, $generator_date, $generator_user, $generator_host) {} # eliminate warnings when not used
+$seed = 1;
+join(" ", @ARGV) =~ m/-seed (\d+)/ and $seed = $1;
+srand $seed; # seed random generator for tests
+HERE
+} # genHeader
+
+print "\@__template__::indent = ();\n";
+print "\$__template__::indent = '';\n";
+process_template($generator_template);
+
+# make sure any <<HERE print is properly terminated
+
+set_perl_mode;

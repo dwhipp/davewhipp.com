@@ -1,0 +1,1159 @@
+<html>
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1252">
+<meta name=Generator content="Microsoft Word 12 (filtered)">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Perl6 Christmas</title>
+<style>
+<!--
+ /* Font Definitions */
+ @font-face
+	{font-family:"Cambria Math";
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:Cambria;
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:Calibri;
+	panose-1:2 15 5 2 2 2 4 3 2 4;}
+@font-face
+	{font-family:Consolas;
+	panose-1:2 11 6 9 2 2 4 3 2 4;}
+ /* Style Definitions */
+ p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri","sans-serif";}
+h1
+	{mso-style-link:"Heading 1 Char";
+	margin-top:24.0pt;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:0in;
+	margin-bottom:.0001pt;
+	line-height:115%;
+	page-break-after:avoid;
+	font-size:14.0pt;
+	font-family:"Cambria","serif";
+	color:#365F91;
+	font-weight:bold;}
+h2
+	{mso-style-link:"Heading 2 Char";
+	margin-top:10.0pt;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:0in;
+	margin-bottom:.0001pt;
+	line-height:115%;
+	page-break-after:avoid;
+	font-size:13.0pt;
+	font-family:"Cambria","serif";
+	color:#4F81BD;
+	font-weight:bold;}
+p.MsoTitle, li.MsoTitle, div.MsoTitle
+	{mso-style-link:"Title Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:15.0pt;
+	margin-left:0in;
+	border:none;
+	padding:0in;
+	font-size:26.0pt;
+	font-family:"Cambria","serif";
+	color:#17365D;
+	letter-spacing:.25pt;}
+p.MsoTitleCxSpFirst, li.MsoTitleCxSpFirst, div.MsoTitleCxSpFirst
+	{mso-style-link:"Title Char";
+	margin:0in;
+	margin-bottom:.0001pt;
+	border:none;
+	padding:0in;
+	font-size:26.0pt;
+	font-family:"Cambria","serif";
+	color:#17365D;
+	letter-spacing:.25pt;}
+p.MsoTitleCxSpMiddle, li.MsoTitleCxSpMiddle, div.MsoTitleCxSpMiddle
+	{mso-style-link:"Title Char";
+	margin:0in;
+	margin-bottom:.0001pt;
+	border:none;
+	padding:0in;
+	font-size:26.0pt;
+	font-family:"Cambria","serif";
+	color:#17365D;
+	letter-spacing:.25pt;}
+p.MsoTitleCxSpLast, li.MsoTitleCxSpLast, div.MsoTitleCxSpLast
+	{mso-style-link:"Title Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:15.0pt;
+	margin-left:0in;
+	border:none;
+	padding:0in;
+	font-size:26.0pt;
+	font-family:"Cambria","serif";
+	color:#17365D;
+	letter-spacing:.25pt;}
+p.MsoSubtitle, li.MsoSubtitle, div.MsoSubtitle
+	{mso-style-link:"Subtitle Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:0in;
+	line-height:115%;
+	font-size:12.0pt;
+	font-family:"Cambria","serif";
+	color:#4F81BD;
+	letter-spacing:.75pt;
+	font-style:italic;}
+a:link, span.MsoHyperlink
+	{color:blue;
+	text-decoration:underline;}
+a:visited, span.MsoHyperlinkFollowed
+	{color:purple;
+	text-decoration:underline;}
+p
+	{margin-right:0in;
+	margin-left:0in;
+	font-size:12.0pt;
+	font-family:"Times New Roman","serif";}
+code
+	{font-family:"Courier New";}
+tt
+	{font-family:"Courier New";}
+p.MsoListParagraph, li.MsoListParagraph, div.MsoListParagraph
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:.5in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri","sans-serif";}
+p.MsoListParagraphCxSpFirst, li.MsoListParagraphCxSpFirst, div.MsoListParagraphCxSpFirst
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:.5in;
+	margin-bottom:.0001pt;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri","sans-serif";}
+p.MsoListParagraphCxSpMiddle, li.MsoListParagraphCxSpMiddle, div.MsoListParagraphCxSpMiddle
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:.5in;
+	margin-bottom:.0001pt;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri","sans-serif";}
+p.MsoListParagraphCxSpLast, li.MsoListParagraphCxSpLast, div.MsoListParagraphCxSpLast
+	{margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:.5in;
+	line-height:115%;
+	font-size:11.0pt;
+	font-family:"Calibri","sans-serif";}
+p.Code, li.Code, div.Code
+	{mso-style-name:Code;
+	mso-style-link:"Code Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:.3in;
+	font-size:11.0pt;
+	font-family:Consolas;}
+p.CodeCxSpFirst, li.CodeCxSpFirst, div.CodeCxSpFirst
+	{mso-style-name:CodeCxSpFirst;
+	mso-style-link:"Code Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:.3in;
+	margin-bottom:.0001pt;
+	font-size:11.0pt;
+	font-family:Consolas;}
+p.CodeCxSpMiddle, li.CodeCxSpMiddle, div.CodeCxSpMiddle
+	{mso-style-name:CodeCxSpMiddle;
+	mso-style-link:"Code Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:0in;
+	margin-left:.3in;
+	margin-bottom:.0001pt;
+	font-size:11.0pt;
+	font-family:Consolas;}
+p.CodeCxSpLast, li.CodeCxSpLast, div.CodeCxSpLast
+	{mso-style-name:CodeCxSpLast;
+	mso-style-link:"Code Char";
+	margin-top:0in;
+	margin-right:0in;
+	margin-bottom:10.0pt;
+	margin-left:.3in;
+	font-size:11.0pt;
+	font-family:Consolas;}
+span.CodeChar
+	{mso-style-name:"Code Char";
+	mso-style-link:Code;
+	font-family:Consolas;}
+span.TitleChar
+	{mso-style-name:"Title Char";
+	mso-style-link:Title;
+	font-family:"Cambria","serif";
+	color:#17365D;
+	letter-spacing:.25pt;}
+span.SubtitleChar
+	{mso-style-name:"Subtitle Char";
+	mso-style-link:Subtitle;
+	font-family:"Cambria","serif";
+	color:#4F81BD;
+	letter-spacing:.75pt;
+	font-style:italic;}
+span.Heading1Char
+	{mso-style-name:"Heading 1 Char";
+	mso-style-link:"Heading 1";
+	font-family:"Cambria","serif";
+	color:#365F91;
+	font-weight:bold;}
+span.Heading2Char
+	{mso-style-name:"Heading 2 Char";
+	mso-style-link:"Heading 2";
+	font-family:"Cambria","serif";
+	color:#4F81BD;
+	font-weight:bold;}
+.MsoPapDefault
+	{margin-bottom:10.0pt;
+	line-height:115%;}
+@page Section1
+	{size:8.5in 11.0in;
+	margin:1.0in 1.0in 1.0in 1.0in;}
+div.Section1
+	{page:Section1;}
+ /* List Definitions */
+ ol
+	{margin-bottom:0in;}
+ul
+	{margin-bottom:0in;}
+-->
+</style>
+
+</head>
+
+<body lang=EN-US link=blue vlink=purple>
+
+<div class=Section1>
+
+<div style='border:none;border-bottom:solid #4F81BD 1.0pt;padding:0in 0in 4.0pt 0in'>
+
+<p class=MsoTitle>A Perl6 Christmas</p>
+
+</div>
+
+<p class=MsoSubtitle>Dave Whipp, 02 January 2009</p>
+
+<p class=MsoNormal>When asked when Perl6 will be ready, the standard reply from
+people working on it is “Christmas” – but the year is unspecified. This
+Christmas I decided to play with Rakudo, the implementation based on Parrot. It
+not finished yet but significant progress has been made.</p>
+
+<p class=MsoNormal>My trial began with a <a
+href="http://www.rakudo.org/2008/12/perl-6-scripting-games.html">post</a> on
+rakudo.org by Patrick Michaud suggesting that people wanting to play with Perl6
+might try using it to implement solutions to Microsoft’s <a
+href="http://www.microsoft.com/technet/scriptcenter/funzone/games/default.mspx">Winter
+Scripting Games</a>. There were caveats that it’s still a work in progress –
+only around 5000 tests from the Perl6 test suite were passing at the time – but
+it was sufficiently far along to be somewhat usable. He asked that we report
+back our experiences – hence this write up.</p>
+
+<h1>Getting Started</h1>
+
+<p class=MsoNormal>First thing to do was to get the latest and greatest Rakudo.
+I’d installed a few versions of Parrot from the monthly releases, but I decided
+that I should be on the cutting edge – changes were happening fast! I followed
+the instructions on <a href="http://www.parrot.org/dev">parrot.org</a> to sync
+the svn repository; build parrot; and finally Rakudo (currently in
+parrot/languages/perl6). Things went smoothly.</p>
+
+<p class=CodeCxSpFirst>% ./perl6 –e ‘say “hello world”’</p>
+
+<p class=CodeCxSpLast>hello world</p>
+
+<h1>Challenge 1: How many pairs in a hand of cards</h1>
+
+<p class=MsoNormal>The goal of this challenge was to count the number of
+“pairs” in a hand of cards. To simplify, we can ignore the suite, and simply
+view it as a list of face values. For a set of values “2,3,3,5,5” the answer
+would be two; for “7,5,7,7,King”, the correct answer is three (there are three
+ways to get a pair of sevens from that list).</p>
+
+<p class=MsoNormal>I immediately thought of the new cross-product operator: </p>
+
+<p class=Code>my @x = &lt; 7 5 7 7 13 &gt;; <br>
+say for @x X~X @x; </p>
+
+<p class=MsoNormal>Here I found my first p6 gotcha. In perl5, &quot;say for
+@x&quot; will print the values of @x, one per line. In Perl6, $_ is not
+implicit in a function call to the builtins: you need to use a method call: </p>
+
+<p class=Code>.say for @x X~X @x;</p>
+
+<p class=MsoNormal>In fact, I’d found my first bug in Rakudo: the <a
+href="http://perlcabal.org/syn/S16.html">synopsis</a> states that “say” called
+with no arguments should result in a (meaningful) compiler error. It currently
+just prints a blank line (which is actually quite useful).</p>
+
+<p class=MsoNormal>The combinations operator used to combine a list against
+itself will return all pairings of that list. For something to be a pair, the
+two values will be the same. So what I need to do is to count the number of
+combinations of elements for which the value is the same: </p>
+
+<p class=Code>say ((@x XeqX @x).grep:{ $^same }).elems;</p>
+
+<p class=MsoNormal>David Romano suggested a more elegant approach for counting
+them:</p>
+
+<p class=Code>say [+] @x XeqX @x</p>
+
+<p class=MsoNormal>which takes advantage of the fact that Boolean values numerify
+to 0 and 1.</p>
+
+<p class=MsoNormal>Whichever counting approach is used, the final answer is way
+too big. The X operator returns all the permutations, thus counting each
+pairing twice. In addition, every element is paired with itself. We need to
+adjust the result: </p>
+
+<p class=Code>say ( ([+] @x X==X @x) - @x.elems)/2; </p>
+
+<p class=MsoNormal>This indeed prints the correct answer. And it nicely shows
+the power of P6. But it also suggests that more power is needed. The need to
+adjust the result to eliminate duplicates is bad. What is really needed is an
+operator that returns combinations of a list with itself, instead of permutations.
+I’d like to define:</p>
+
+<p class=Code>sub infix:&lt;%%&gt; ( Any @list, Int $elems ) { … }</p>
+
+<p class=MsoNormal>which would return all lists of length <span class=CodeChar>$elems</span>
+that can be formed by taking items from <span class=CodeChar>@list</span>
+without changing the order of the elements. Such an operator would work well
+(alongside the cross-product operator) as a part of the standard library. In
+addition to that, a second (prefix) operator</p>
+
+<p class=Code>sub prefix:&lt;%eq%&gt; ( Any @list ) { … }</p>
+
+<p class=MsoNormal>could return the list of equality tests for pairs from “<span
+class=CodeChar>@list %% 2</span>”. We’d probably want to define that as a
+meta-operator (any infix operator between the “%...%” brackets, analogous to
+“X…X”. Unfortunately it’s not clear how to define this from the Perl6 spec. And
+Rakudo doesn’t even support basic operator definitions yet.</p>
+
+<p class=MsoNormal>So a reasonable answer to the original challenge, using the
+current state of Rakudo, is something like:</p>
+
+<p class=CodeCxSpFirst>sub number_of_pairs( @list ) {</p>
+
+<p class=CodeCxSpMiddle>  return ( ([+] @list XeqX @list) - @list.elems ) / 2;</p>
+
+<p class=CodeCxSpLast>}</p>
+
+<h1>Multiple Dispatch</h1>
+
+<p class=MsoNormal>The pair counting challenge turned out to be a “one liner”
+in Perl6. This challenge proved slightly meatier. The goal is to calculate the
+score of a game of 10 pin bowling from a list of individual bowl scores. See
+the scripting-games website for more details if you don’t know the rules for
+calculating the score.</p>
+
+<p class=MsoNormal>The characteristic of this challenge is that to calculate
+the score for one frame, we may need to look ahead to subsequent bowls. I
+decided to tackle this problem using “multi” subs – “<span class=CodeChar>multi
+frame_score { … }</span>”. First though, the code that uses the “frame score”
+routine:</p>
+
+<p class=CodeCxSpFirst>my @scores = &lt;2 5 7 / 8 1 X 9 / 5 3 7 0 4 5 X 2 0&gt;;</p>
+
+<p class=CodeCxSpMiddle style='margin-left:0in'>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>…</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>my $total = 0;</p>
+
+<p class=CodeCxSpMiddle>while @scores {</p>
+
+<p class=CodeCxSpMiddle style='text-indent:.2in'>$total += frame_score
+|@scores;</p>
+
+<p class=CodeCxSpMiddle>  say &quot;score now $total&quot;;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle style='text-indent:.2in'>my $bowls_consumed =
+@scores[0] eq “X” ?? 1 !! 2;</p>
+
+<p class=CodeCxSpMiddle style='text-indent:.2in'>@scores.shift for
+^$bowls_consumed;</p>
+
+<p class=CodeCxSpLast>}</p>
+
+<p class=MsoNormal>This simply loops, consuming scores, until the list of
+scores is empty.</p>
+
+<p class=MsoNormal>For the multi-methods, I started out by attempting to
+describe the different scoring patterns. There turn out to be eight of them. To
+describe them succinctly required an insight from <a
+href="http://use.perl.org/~Aristotle">Aristotle</a> that we could use subset
+types to describe the different types of score:</p>
+
+<p class=Code><tt><span style='font-family:Consolas'>subset Strike of Any where
+{ $_ eq 'X' };</span></tt><br>
+<tt><span style='font-family:Consolas'>subset Spare&nbsp; of Any where { $_ eq
+'/' };</span></tt><br>
+<tt><span style='font-family:Consolas'>subset&nbsp; Some&nbsp; of Any where {
+$_ ~~ /\d/ };</span></tt><br>
+<br>
+<tt><span style='font-family:Consolas'>multi frame_score ( Strike $a, Strike
+$b, Strike $c ;; *@next ) { 30 }</span></tt><br>
+<tt><span style='font-family:Consolas'>multi frame_score ( Strike $a, Strike
+$b,&nbsp; &nbsp;Some $c ;; *@next ) { 20 + $c }</span></tt><br>
+<tt><span style='font-family:Consolas'>multi frame_score ( Strike $a,&nbsp;
+&nbsp;Some $b,&nbsp; Spare $c ;; *@next ) { 20 }</span></tt><br>
+<tt><span style='font-family:Consolas'>multi frame_score ( Strike $a,&nbsp;
+&nbsp;Some $b,&nbsp; &nbsp;Some $c ;; *@next ) { 10 + $b + $c }</span></tt><br>
+<tt><span style='font-family:Consolas'>multi frame_score (  &nbsp;Some $a,&nbsp;
+Spare $b, Strike $c ;; *@next ) { 20 }</span></tt><br>
+<tt><span style='font-family:Consolas'>multi frame_score (  &nbsp;Some
+$a,&nbsp; Spare $b,&nbsp; &nbsp;Some $c ;; *@next ) { 10 + $c }</span></tt><br>
+<tt><span style='font-family:Consolas'>multi frame_score ( &nbsp; Some
+$a,&nbsp; &nbsp;Some $b&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ;; *@next ) {
+$a + $b }</span></tt></p>
+
+<h1>Junctions</h1>
+
+<p class=MsoNormal>I moved next to the challenge of finding words that
+correspond to phone numbers. Keypads on Phones associate each number with some
+number of letters. In the US, it is common for businesses to quote their phone
+numbers using words from these letters. This challenge was to find words that
+match a phone number, from a given dictionary of words. I could have simply pre
+calculated the phone number for each word and stored them in a hash. However, I
+chose a more “clever” implementation (i.e. probably not the one I’d use for
+real) that took advantage of junctions:</p>
+
+<p class=CodeCxSpFirst>my @words = &lt;</p>
+
+<p class=CodeCxSpMiddle>    SEEDING</p>
+
+<p class=CodeCxSpMiddle>    READING</p>
+
+<p class=CodeCxSpMiddle>    ELEMENT</p>
+
+<p class=CodeCxSpLast>&gt;.map: { [ .split(&quot;&quot;) ] };</p>
+
+<p class=MsoNormal>This simply stores each word as an (anonymous) array of
+letters. It would be nice to have a more direct way to treat a sequence of
+characters as a list, but for Perl6 it appears that, as with Perl5, it is
+necessary to do this explicitly.</p>
+
+<p class=MsoNormal>Next I use a similar pattern to describe the mapping of
+digits to letters:</p>
+
+<p class=CodeCxSpFirst>my @mappings = &lt;</p>
+
+<p class=CodeCxSpMiddle>     0</p>
+
+<p class=CodeCxSpMiddle>     1</p>
+
+<p class=CodeCxSpMiddle>     ABC</p>
+
+<p class=CodeCxSpMiddle>     DEF</p>
+
+<p class=CodeCxSpMiddle>     GHI</p>
+
+<p class=CodeCxSpMiddle>     JKL </p>
+
+<p class=CodeCxSpMiddle>     MNO</p>
+
+<p class=CodeCxSpMiddle>     PQRS</p>
+
+<p class=CodeCxSpMiddle>     TUV</p>
+
+<p class=CodeCxSpMiddle>     WXYX</p>
+
+<p class=CodeCxSpLast>&gt;.map: { all .split(&quot;&quot;) };</p>
+
+<p class=MsoNormal>This creates an array of 10 elements (one for each digit).
+Each element is an “all” junction of the letters that correspond to that digit.
+It’s an “all” junction because we’ll later use it with a “does not equal” test
+– we need “any” junctions for positive tests; “all” junctions for negative:</p>
+
+<p class=CodeCxSpFirst>sub word_matches_number ( @word, @phone ) returns Bool {</p>
+
+<p class=CodeCxSpMiddle>    return False unless @word.elems == @phone.elems;</p>
+
+<p class=CodeCxSpMiddle>    return ! (^@word).grep: { @word[$^idx] ne
+@mappings[@phone][$^idx] };</p>
+
+<p class=CodeCxSpLast>}</p>
+
+<p class=MsoNormal>This is not as elegant as I would have wished. I’m iterating
+using the indices of the arrays; and there’s the double negative. What I
+actually wanted, but which is not yet implemented in Rakudo, is to use a deep
+equality check, using an “any” junction of digit-&gt;letter mappings:</p>
+
+<p class=Code>return @word === @mappings[@phone]</p>
+
+<p class=MsoNormal>As Rakudo matures, I’ll probably revisit this to check that
+it works as I expect.</p>
+
+<p class=MsoNormal>The remainder of the program isn’t particularly interesting:</p>
+
+<p class=CodeCxSpFirst>sub find_word( $phone ) {</p>
+
+<p class=CodeCxSpMiddle>    my @phone = $phone.split(&quot;&quot;);</p>
+
+<p class=CodeCxSpMiddle>    for @words -&gt; @word {</p>
+
+<p class=CodeCxSpMiddle>        if word_matches_number( @word, @phone ) {</p>
+
+<p class=CodeCxSpMiddle>            say &quot;number: { @phone }&quot;;</p>
+
+<p class=CodeCxSpMiddle>            say &quot;result: { @word }&quot;;</p>
+
+<p class=CodeCxSpMiddle>            return</p>
+
+<p class=CodeCxSpMiddle>        }</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpLast>}</p>
+
+<p class=MsoNormal>One thing I discovered working with this is that I don’t yet
+grok Perl6 sigils. In perl5 things are simple: the sigil tells you what value
+to expect. In perl6, the sigil relates more to the container of the value. This
+difference results in my intuition letting me down – Perl6 doesn’t always do
+what I mean. For example, if you attempt to iterate an array-of-arrays using a
+for loop</p>
+
+<p class=Code>for @A_of_A -&gt; @inner_array {</p>
+
+<p class=MsoNormal>then the inner array-ref is not fully dereferenced. You
+still need to flatten it to form a junction:</p>
+
+<p class=Code>    my $junction = any |@inner_array</p>
+
+<h1>Back to the One-liners</h1>
+
+<p class=MsoNormal>By this time, I was getting more confidence. I looked at a
+couple of the other challenges, and immediately say that they could be
+implemented as one-lines.</p>
+
+<h2>Event 6: generate list of prime numbers from 2 to 200:</h2>
+
+<p class=MsoNormal>A simple (though not the most efficient) way to check if a number
+is prime is to test if it is divisible by any smaller prime:</p>
+
+<p class=CodeCxSpFirst>my @primes; for 2 .. 200 -&gt; $n {</p>
+
+<p class=CodeCxSpMiddle> &nbsp; &nbsp; &nbsp; &nbsp; @primes.push($n) unless $n % any(@primes)==0</p>
+
+<p class=CodeCxSpMiddle>}</p>
+
+<p class=CodeCxSpLast>.say for @primes'</p>
+
+<h2>Event 7: Random Scheduling of a Round-Robin Tournament</h2>
+
+<p class=MsoNormal>In many languages this requires a bit of thought – or at
+least some recursion.  In perl6:</p>
+
+<p class=CodeCxSpFirst>my @teams = &quot;A&quot; .. &quot;F&quot;;</p>
+
+<p class=CodeCxSpMiddle>my @games = (@teams X~X @teams).grep: { [le]
+$_.split(&quot;&quot;) };</p>
+
+<p class=CodeCxSpLast>.say for @games.pick( @games.elems )</p>
+
+<p class=MsoNormal>That middle line is horribly over-complex, however.  What
+It’s doing is to filter the permutations of a list down to its combinations.
+Let’s assume we have the “combinations” operator that I described earlier and
+rewrite it:</p>
+
+<p class=CodeCxSpFirst>my @teams = &quot;A&quot; .. &quot;F&quot;;</p>
+
+<p class=CodeCxSpMiddle>my @games = @teams %% 2;</p>
+
+<p class=CodeCxSpLast>.perl.say for @games.pick( @games.elems )</p>
+
+<p class=MsoNormal>Much better!</p>
+
+<h1>Junctions Revisited</h1>
+
+<p class=MsoNormal>The final challenge was blackjack. The instructions said
+that we could choose to implement that aces always equal 11, but that seemed insufficiently
+interesting: I wanted to use junctions!</p>
+
+<p class=MsoNormal>I started wtih simple definition of a deck of cards. The challenge
+required humanly named cards: so I create a list of pairs, and then cross against
+the list of suites. The deck is then shuffled using the “pick” method</p>
+
+<p class=CodeCxSpFirst>my @values = (<br>
+&nbsp; &nbsp; &nbsp; &nbsp; ace =&gt; 1|11,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; two =&gt; 2,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; three =&gt; 3,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; four =&gt; 4,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; five =&gt; 5,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; six =&gt; 6,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; seven =&gt; 7,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; eight =&gt; 8,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; nine =&gt; 9,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; ten =&gt; 10,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; jack =&gt; 10,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; queen =&gt; 10,<br>
+&nbsp; &nbsp; &nbsp; &nbsp; king =&gt; 10,<br>
+);</p>
+
+<p class=CodeCxSpMiddle>my @suites = &lt; spades clubs diamonds hearts &gt;;</p>
+
+<p class=CodeCxSpMiddle>my @deck = ( @values X @suites ).map: {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; my ($name, $value) =
+$^a.kv;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &quot;$name of
+$^b&quot; =&gt; $value<br>
+&nbsp; &nbsp; &nbsp; &nbsp; };</p>
+
+<p class=CodeCxSpLast>my @cards = @deck.pick( @deck.elems );</p>
+
+<p class=MsoNormal>Once I have a list of cards, dealing it is a simple matter
+of shifting cards from the top of the deck. A few “print” statements tell the
+player (user) what the situation is.</p>
+
+<p class=CodeCxSpFirst>my @dealer;<br>
+my @player;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>@dealer.push( @cards.shift );<br>
+@player.push( @cards.shift );<br>
+@dealer.push( @cards.shift );</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>say &quot;DEALER:&quot;;<br>
+say @dealer[0].key; #only display the first card of dealer's hand<br>
+say &quot;&quot;;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpLast>say &quot;PLAYER:&quot;; .key.say for @player;</p>
+
+<p class=MsoNormal>Now we come to the main player loop. Card values are
+junctions, so I don't need to worry about calculating all possible values of
+hands that include aces. However, I do need to remember to not test for
+&quot;bust&quot; using a &quot;greater-than&quot; test. Because of the logic of
+&quot;any&quot; junctions, I need to check only for “21 is WIN” and then
+&quot;less than 21 is not bust”. The fact that I need to get this straight when
+writing the code suggests that it may be a source of bugs with future
+maintenance. I’d advise the code that uses junctional algebra should include
+some comments to remind maintainers (including the original author) what
+assumptions need to be kept in mind</p>
+
+<p class=CodeCxSpFirst>my $player_value = [+] @player.map: { .value }; # an
+“any” junction</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>loop {</p>
+
+<p class=CodeCxSpMiddle>    my $card = @cards.shift;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>    @player.push( $card );</p>
+
+<p class=CodeCxSpMiddle>    say $card.key;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>    $player_value += $card.value;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>    say &quot;current value is { $player_value.perl
+}&quot;;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>    if $player_value == 21 {</p>
+
+<p class=CodeCxSpMiddle>        say &quot;congradulations, you win!&quot;;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>    elsif $player_value &lt; 21 {</p>
+
+<p class=CodeCxSpMiddle>        say &quot;hit (h) or stay (s)&quot;;</p>
+
+<p class=CodeCxSpMiddle>        my $choice = &quot;stay&quot; unless
+$player_value &lt; 16;</p>
+
+<p class=CodeCxSpMiddle>        #TODO: read =$*IN</p>
+
+<p class=CodeCxSpMiddle>        say $choice;</p>
+
+<p class=CodeCxSpMiddle>        last if $choice ~~ /s/;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>    else {</p>
+
+<p class=CodeCxSpMiddle>        say &quot;Sorry, you bust!&quot;;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>}</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>say “”;</p>
+
+<p class=CodeCxSpLast>&nbsp;</p>
+
+<p class=MsoNormal>If we don’t hit any of the “exit 0” statements (i.e. win or
+bust) then eventually we’ll “stay” and let the dealer play. A problem here was
+to figure out what &quot;player value&quot; to use: we need to collapse the
+junction. If a player hand is (ace, ace, eight), then possible values are 10,
+20, and 30. I need to make sure that &quot;20&quot; is used for all tests
+against the dealers value. I couldn't figure out an analytic way to achieve
+this, so I brute forced it: </p>
+
+<p class=Code>$player_value = max (4 .. 21).grep: { $_ == $player_value };</p>
+
+<p class=MsoNormal>This feels inelegant. If there were millions of potential
+values then Rakudo would need to be very clever indeed to avoid extreme
+inefficiency. We need some powerful operators to avoid this.</p>
+
+<p class=MsoNormal>Checking for a dealer win has the same problem: I can't use
+&quot;less-than&quot; or &quot;greater-than&quot; tests because of possible
+junctional values (e.g. &quot;ace, six, ten&quot; is both not-bust, and greater
+than any possible play hand).</p>
+
+<p class=CodeCxSpFirst>say &quot;DEALER:&quot;;</p>
+
+<p class=CodeCxSpMiddle>.key.say for @dealer;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>my $dealer_value = [+] @dealer.map: { .value };</p>
+
+<p class=CodeCxSpMiddle>my $done = 0;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>loop {</p>
+
+<p class=CodeCxSpMiddle>    say &quot;dealer value: {$dealer_value.perl}&quot;;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>    if $dealer_value == any( $player_value ^.. 21) {</p>
+
+<p class=CodeCxSpMiddle>        say &quot;you loose!&quot;;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>    elsif $dealer_value &lt; 21 {</p>
+
+<p class=CodeCxSpMiddle>        my $card = @cards.shift;</p>
+
+<p class=CodeCxSpMiddle>        @dealer.push( $card );</p>
+
+<p class=CodeCxSpMiddle>        say $card.key;</p>
+
+<p class=CodeCxSpMiddle>        $dealer_value += $card.value;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>    else {</p>
+
+<p class=CodeCxSpMiddle>        say &quot;dealer bust: you win!&quot;;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpLast>}</p>
+
+<p class=MsoNormal>And so that's it. Junctions work, but I can't help feeling
+that we need some more language features to help with the
+&quot;collapsing&quot; of a junction to its appropriate value -- and that
+includes a &quot;partial collapse&quot; that, for example, excludes all values
+greater than 21 after I've checked that there'd be at least one value left
+over. Hmm, perhaps that could be done with a subset type...</p>
+
+<h1>There’s more than one way to do it</h1>
+
+<p class=MsoNormal>The last of the “Scripting Games” challenges that I
+attempted was to implement Instant Runoff voting. I saw a couple of different
+approaches here:</p>
+
+<p class=MsoListParagraphCxSpFirst style='text-indent:-.25in'>1.<span
+style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>maintain
+a list of excluded candidates and ignore them during subsequent rounds.</p>
+
+<p class=MsoListParagraphCxSpLast style='text-indent:-.25in'>2.<span
+style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span>explicitly
+delete the losing candidate from each round from all the ballots prior to the
+subsequent round</p>
+
+<p class=MsoNormal style='margin-left:.25in'>Both solutions work: the first
+uses junctions; the other uses the &quot;is rw&quot; trait on a for loop. So
+both are of some interest.</p>
+
+<p>First, the junctional approach...</p>
+
+<p class=CodeCxSpFirst>my @ballots = (<br>
+&nbsp; &nbsp; [&lt; A B C D &gt;],<br>
+&nbsp; &nbsp; [&lt; B D C A &gt;],<br>
+&nbsp; &nbsp; [&lt; C D B A &gt;],<br>
+&nbsp; &nbsp; [&lt; B A C D &gt;],<br>
+&nbsp; &nbsp; [&lt; A D C B &gt;],<br>
+);</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>my @excluded;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>loop {</p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; my %tallies;<br>
+&nbsp; &nbsp; for @ballots -&gt; @ballot {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; if @ballot.first: { $_ ne all(@excluded) } -&gt;
+$chosen {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; %tallies{ $chosen } ++;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+  &nbsp; }</p>
+
+<p class=CodeCxSpMiddle>  </p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; my $total = [+] %tallies.values;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; if $total == 0 {</p>
+
+<p class=CodeCxSpMiddle>        say “There was no winner”;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>    elsif %tallies.pairs.first: { .value &gt; $total/2
+} -&gt; $kv {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; say “WINNER IS: {$kv.key}”;</p>
+
+<p class=CodeCxSpLast>        exit 0;<br>
+&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; else {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; my $losing_tally = min %tallies.values;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; for %tallies.pairs.grep: { .value == $losing_tally
+} -&gt; $kv {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; my $loser = $kv.key;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; say &quot;exclude $loser&quot;;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; @excluded.push: $loser;<br>
+&nbsp;   &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; }<br>
+}</p>
+
+<p>That wasn't too hard. Note the &quot;pointy-block&quot; used with the
+&quot;if&quot; statement -- this syntax isn't limited to &quot;for&quot; loops!</p>
+
+<p>The second approach leads to very similar code:</p>
+
+<p class=CodeCxSpFirst>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>loop {</p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; my %tallies;<br>
+&nbsp; &nbsp; for @ballots.grep: {.elems} -&gt; @ballot {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; %tallies{ @ballot[0] } ++;<br>
+&nbsp; &nbsp; }</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; my $total = [+] %tallies.values;</p>
+
+<p class=CodeCxSpMiddle>&nbsp;</p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; if $total == 0 {</p>
+
+<p class=CodeCxSpMiddle>        say “There was no winner”;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>    }</p>
+
+<p class=CodeCxSpMiddle>    elsif %tallies.pairs.first: { .value &gt; $total/2
+} -&gt; $kv {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; say “WINNER IS: {$kv.key}”;</p>
+
+<p class=CodeCxSpMiddle>        exit 0;</p>
+
+<p class=CodeCxSpMiddle>&nbsp; &nbsp; }<br>
+&nbsp; &nbsp; else {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; my $losing_tally = min %tallies.values;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; for %tallies.pairs.grep: { .value == $losing_tally
+} -&gt; $kv {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; my $loser = $kv.key;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; say &quot;exclude $loser&quot;;<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; for @ballots -&gt; @ballot is rw {<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; @ballot = @ballot.grep:
+{ $_ ne $loser }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; }<br>
+&nbsp; &nbsp; &nbsp; &nbsp; }<br>
+  &nbsp; }<br>
+}</p>
+
+<p class=CodeCxSpLast>say &quot;WINNER IS: $winner&quot;;</p>
+
+<p>Again I found no significant problems.</p>
+
+<p>I found one “not implemented in Rakudo” issue writing this code: in-place
+modification of an array using arbitrary methods. Instead of:</p>
+
+<p class=Code>@ballot = @ballot.grep: { $_ ne $loser }</p>
+
+<p class=MsoNormal>I should have been able to write:</p>
+
+<p class=Code>@ballot.=grep: { $_ ne $loser }</p>
+
+<p class=MsoNormal>This should be fixed once Rakudo matures.</p>
+
+<p class=MsoNormal>Another minor issue is that the reverse lookup of a key from
+a hash’s value requires an explicit loop. It might be nice to have some form of
+bidirectional hash lookup – perhaps this will appear once “Relational”
+operators are added via a 6PAN module.</p>
+
+<h1>Object Oriented Perl</h1>
+
+<p class=MsoNormal>The scripting games were a good introduction, but none
+required any significant amount of code. Looking for inspiration I was found a
+game named “Skulls and Bones” on my Tivo – a game I remember from my childhood
+as “connect 4”. I decided to try a <a href="connect4.html">Perl6 implementation</a> of it.</p>
+
+<p class=MsoNormal>The implementation required a couple of hundred lines – too
+big to embed in this page. So see my writeup <a href="connect4.html">here</a>.
+This was my first foray into the Perl6 object system. During refactoring I
+found that things didn’t always quite DWIM: I’d copy a line from an iteration
+that used an implicit topic</p>
+
+<p class=Code>@moves.grep: { .is_winning_move }</p>
+
+<p class=MsoNormal>But when written in a method, “self” is not the topic:</p>
+
+<p class=CodeCxSpFirst>method foo {</p>
+
+<p class=CodeCxSpMiddle>    $win = .is_winnning_move;    # ERROR</p>
+
+<p class=CodeCxSpMiddle>    $win = self.is_winning_move; # OK</p>
+
+<p class=CodeCxSpMiddle>    $win = $.is_winning_move;    # OK except when
+indirect-object syntax is used for arguments</p>
+
+<p class=CodeCxSpLast>}</p>
+
+<p class=MsoNormal>I think that it’s reasonable for the topic to not default to
+“self” – that would cause problems when moving code from a method-body into a
+block. But I think that “$.” and “self.” should be strong synonyms.</p>
+
+<p class=MsoNormal>This game of Connect4 was my first non-trivial perl6
+program. Rakudo isn’t quite ready for anything more complex, yet, in one
+important way: its error diagnostics are lacking line numbers. This might not
+sound like much, but object-oriented code is very fragmented: it becomes
+difficult to figure out where an error is, let alone what it is. I am told that
+this will be fixed in the next month or so: that will be welcome</p>
+
+<p class=MsoNormal>The other thing I noticed was performance. My computer “AI”
+has a look-ahead of just two moves (searching about 50 positions), and yet this
+takes almost a second. To be ready for production use, speedups of at least two
+orders of magnitude will be needed (both compile-time and run-time). As Rakudo
+becomes feature-complete this will become the focus of development. Until then,
+the development team is probably correct to focus on functionality.</p>
+
+<h1>Some Comments on Perl6: The Language</h1>
+
+<p class=MsoNormal>Perl6 the language is looking good. Even with the somewhat
+rough rendering in Rakudo, it does feel like a balanced language with many
+disparate pieces that all fit together.</p>
+
+<p class=MsoNormal>When I first read of the new “<span class=CodeChar>{…}</span>”
+interpolation mechanism, I was concerned. I spend a lot of time writing code
+generators, so curlies tend to be common character in my “print” statements.
+But as I got used to them, I find them very natural. I’ll probably miss them when
+I go back to P5 (fortunately “<span class=CodeChar>@{[…]}</span>” has similar
+semantics).</p>
+
+<p class=MsoNormal>I was somewhat surprised to not be able to find an excuse to
+play with hyper-operators and feed operators. These feel like they’ll be really
+powerful, but each time I thought to use them, I found a better way to
+structure my code that didn’t need them. Perhaps I need to find a problem that
+has a lot of regular data to manipulate.</p>
+
+<p class=MsoNormal>I did find plenty of reasons to use junctions. They’re
+really useful – perhaps even worth sacrificing clean bit-op syntax for (I’m one
+of those Perl programmers that uses a lot of bit-ops). On the downside, the
+violation of the concept of the “excluded middle” may result in maintenance
+problems down the road, when junctions are overused by novices (A bit like the
+problems with overuse of inheritance in C++).</p>
+
+<p class=MsoNormal>Multiple dispatch (and the type system it depends on) turns
+out to be really useful. Even when not the primary focus (as in the “bowling”
+challenge), I keep finding simple reasons to use it to simplify code. Look back
+to my <a href="connect4.html">connect4</a> code and you’ll find multi methods that
+allow me to manipulate the game board using either Cartesian coordinates or “Move”
+objects. It would be nice, though, to be able to use multiple-dispatch with
+anonymous groupings of “pointy-blocks” – for example, with “for” loops.</p>
+
+<p class=MsoNormal>There are a bunch of things that didn’t quite feel right,
+but I’m willing to give the language the benefit of the doubt – and blame the
+immaturity of Rakudo. Missing operators forced work-arounds; buggy parsing
+combined with unhelpful error messages caused frustration. I’m sure that will
+improve over time.</p>
+
+<p class=MsoNormal>I do, however, have a few language-related concerns to
+highlight:</p>
+
+<h2>Sigils</h2>
+
+<p class=MsoNormal>Perl6 changes the semantics of sigils from those of Perl5.
+The reason given for this is that some beginners didn’t understand them. But I
+find that the same is true of the new semantics. In fact, they seem less useful
+now than they used to: you can store pretty much any type of value in any
+containers, and the sigil doesn’t appear to have a major impact on the
+operators that can be applied. If Perl5 was criticized for its line noise, I
+fear that this criticism may be more justified for perl6.</p>
+
+<p class=MsoNormal>On the other hand, I’m still a beginner to perl6: my
+concerns might simply reflect that I don’t grok some deep underlying elegance
+of the perl6 semantics. Perhaps, with experience, I will come to love the new
+semantics, and will intuit correctly where I need to add splats
+(prefix:&lt;*&gt;) and flatten (prefix:&lt;|&gt;) operators to make the code do
+what I mean</p>
+
+<h2>Junctions</h2>
+
+<p class=MsoNormal>The algebra of junctions is straight forward, but tricky.
+Junctions don’t collapse, even within expressions, and so great care is needed
+to ensure that some “excluded middle” condition sneaks into the code when your
+attention wanders. In fact, the lack of collapsing has caused bugs in Rakudo
+itself:</p>
+
+<p class=Code>say “bug” if 10 &lt; 5|25 &lt; 20;</p>
+
+<p class=MsoNormal> It is obviously true that neither 5 nor 25 falls within the
+range, but the lack of junctional collapse creates the bug when this chain is
+expanded to</p>
+
+<p class=Code>say “oops” if do { my $tmp = 5|25; 10 &lt; $tmp &amp;&amp; $tmp
+&lt; 20 };</p>
+
+<p class=MsoNormal>A deliberate decision was made that Perl6 junctions are not
+“<a
+href="http://search.cpan.org/~lembark/Quantum-Superpositions-2.02/lib/Quantum/Superpositions.pm">Quantum::Superpositions</a>”,
+but I fear that this will be a frequent source of bugs in Perl6 code.</p>
+
+<p class=MsoNormal>I we must forego implicit collapse semantics, we should at
+least have some form of explicit collapse. My earlier example of</p>
+
+<p class=Code>$player_value = max (4 .. 21).grep: { $_ == $player_value };</p>
+
+<p class=MsoNormal>demonstrates the brute-force approach, but this won’t scale.
+In quantum mechanics we “observe” a system using the dot product of a state
+vector with an eigenvector of the observation operator. We need something
+analogous here: something that “multiplies” a junction by a list (or range).
+Adapting the standard <a href="http://en.wikipedia.org/wiki/Bra-ket_notation">bra-ket</a>
+notation (and avoiding existing syntax), I’d suggest something like:</p>
+
+<p class=Code>$player_value = max |&lt; 4..21 |==| $player_value &gt;|</p>
+
+<p class=MsoNormal>Maybe that’s a bit too cute – the circumfix angle brackets
+aren’t really justified. The important thing is to have an operator that can
+deal with infinite arguments in finite time. E.g.</p>
+
+<p class=CodeCxSpFirst>% ./perl6 –e ‘say -Inf .. +Inf |&gt;| one( 10..Inf )’</p>
+
+<p class=CodeCxSpLast>11</p>
+
+<p class=MsoNormal>As an aside, that infinite range could be a common range
+against which to collapse a junction. It might be good to allow a type (including
+subset types) to be used in lieu of a specific range:</p>
+
+<p class=CodeCxSpFirst>% ./perl6 –e ‘subset b_str where { /b/ }; say (::b_str
+|eq| any&lt; abc bcd cde &gt;).perl’</p>
+
+<p class=CodeCxSpLast>[“abc”, “bcd”] </p>
+
+<h1>Summary</h1>
+
+<p class=MsoNormal>Rakudo is obviously not finished. It has many rough edges
+and missing features. Its performance is slow; and its error diagnostics
+unhelpful. However, that is all to be expected. No one claims that it is
+finished. Indeed it is a pleasant surprise just how far it has progressed. And
+the <a href="http://irclog.perlgeek.de/perl6/today">#perl6 IRC channel</a> is
+always helpful.</p>
+
+<p class=MsoNormal>I was promised Perl6 for Christmas, and for Christmas I
+played with it as a toy. Fun, but it’s not serious use. Seeing the progress
+that has been made, I have some hope that next Christmas may see something
+close to a perl-6.0.0-alpha. There’s a lot of work to do: I’d love to see some
+concurrency for example, and for that there’s more work needed in the specs
+(and with the recent release of <a href="http://en.wikipedia.org/wiki/OpenCL">OpenCL</a>
+there’s a risk of chasing fast-moving expectations there).</p>
+
+<p class=MsoNormal>Rakudo can be used today to write real perl6 programs, but
+it is not yet “usable”. Diagnostic messages (beyond just the line numbers that
+should be added this month) need much greater depth, and there’s a huge
+challenge ahead to improve the performance of both the compiler and the runtime.
+And that’s after it implements all the Synopses – including those not yet
+written</p>
+
+<p class=MsoNormal>Beyond the language itself we’ll need libraries. We don’t
+need a finished Rakudo to write them, but to release a successful perl6 they’ll
+be needed. Linking to Perl5 modules will provide some functionality, but
+there’s more to a library than just calling a set of functions. Perl6 has been
+referred to as an “operator-oriented” language – and that requires much more
+from a library than just C-linkage.</p>
+
+<p class=MsoNormal>But my message here is positive. Great progress has been
+made, and the project appears to have momentum. Naysayers will continue to
+complain that it will be a teenager before it finds its way into the workplace
+– but that just shows that perl6 is such an advanced entity that we must
+respect the child-labor laws!</p>
+
+</div>
+
+<br>
+<hr>
+You can contact me at <a href="mailto:dave@whipp.name">dave@whipp.name</a>,
+though you may want to add "perl6:" in the subject line to avoid spam filters.
+<br>
+<hr>
+<br>
+<a href="/">home</a>
+
+</body>
+
+</html>

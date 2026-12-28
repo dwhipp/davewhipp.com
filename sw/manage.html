@@ -1,0 +1,319 @@
+<HTML>
+<HEAD>
+  <TITLE>managed pointers</TITLE>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</HEAD>
+<BODY BGcolor=#FFFFFF TEXT=#000000>
+<h1>Managed Pointers</h1>
+These classes provide an infrastructure to suport pointer management. Using reference counting, users can wrap a pointer so as to provide a concrete object with either reference- or value-semantics. Feel free to use/modifiy this code -- an attribution is always nice.
+<p>
+The syntax coloring for this page was performed by vim, the powerful cross-platform editor. <a href=http://www.vim.org>www.vim.org</a>.
+<p>
+<PRE>
+
+// Author: Dave Whipp, <a href=mailto:dave@whipp.name>mailto:dave@whipp.name</a>
+// Date: March 2000
+// Company: Infineon Technologies Corp.
+
+
+<h2>ManagedRepresentation.h</h2>
+<FONT color=#a020f0>#ifndef _utilities__ManagedRepresentation_h</FONT>
+<FONT color=#a020f0>#define _utilities__ManagedRepresentation_h</FONT>
+
+//<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"utilities/FastAllocate.h"</FONT>
+
+<B><FONT color=#2e8b57>namespace</FONT></B> utilities
+{
+    <B><FONT color=#2e8b57>class</FONT></B> ManagedRepresentation // : <B><FONT color=#a52a2a>public</FONT></B> FastAllocate
+    {
+        <B><FONT color=#a52a2a>public</FONT></B>:
+            ManagedRepresentation();
+            <B><FONT color=#2e8b57>virtual</FONT></B> ~ManagedRepresentation();
+
+            <B><FONT color=#2e8b57>void</FONT></B> removeReference();
+            <B><FONT color=#2e8b57>void</FONT></B> addReference();
+            <B><FONT color=#2e8b57>int</FONT></B> getReferenceCount() <B><FONT color=#2e8b57>const</FONT></B>;
+
+        <B><FONT color=#a52a2a>private</FONT></B>:
+            <B><FONT color=#2e8b57>unsigned</FONT></B> <B><FONT color=#2e8b57>int</FONT></B> _ref_count;
+    };
+}
+
+<FONT color=#a020f0>#endif</FONT>
+<P><HR><P>
+<h2>ManagedRepresentation.cpp</h2>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"ManagedRepresentation.h"</FONT>
+
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff> typeinfo></FONT>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff> iostream></FONT>
+
+<B><FONT color=#a52a2a>using</FONT></B> <B><FONT color=#2e8b57>namespace</FONT></B> utilities;
+
+ManagedRepresentation::ManagedRepresentation() :
+    _ref_count(<FONT color=#ff00ff>1</FONT>)
+{}
+
+ManagedRepresentation::~ManagedRepresentation()
+{
+    <B><FONT color=#a52a2a>if</FONT></B> (_ref_count--)
+    {
+        cerr << <FONT color=#ff00ff>"warning: dtor with non-zero ref count in ManagedRepresentation. are you using a stack-based variable?"</FONT> << endl;
+    }
+    <FONT color=#0000ff>// ref count is -1! (might catch multiple deletions)</FONT>
+}
+
+<B><FONT color=#2e8b57>void</FONT></B> ManagedRepresentation::removeReference()
+{
+    <B><FONT color=#a52a2a>if</FONT></B> (--_ref_count == <FONT color=#ff00ff>0</FONT>) <B><FONT color=#a52a2a>delete</FONT></B> <B><FONT color=#a52a2a>this</FONT></B>;
+}
+
+<B><FONT color=#2e8b57>void</FONT></B> ManagedRepresentation::addReference()
+{
+    ++_ref_count;
+}
+
+<B><FONT color=#2e8b57>int</FONT></B> ManagedRepresentation::getReferenceCount() <B><FONT color=#2e8b57>const</FONT></B>
+{
+    <B><FONT color=#a52a2a>return</FONT></B> _ref_count;
+}
+<p><hr><p>
+<h2>ManagedPointer.h</h2>
+<FONT color=#a020f0>#ifndef _utilities__ManagedPointer_h</FONT>
+<FONT color=#a020f0>#define _utilities__ManagedPointer_h</FONT>
+
+
+<B><FONT color=#2e8b57>namespace</FONT></B> utilities
+{
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>class</FONT></B> ValueObject;
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>class</FONT></B> ManagedPointer
+    {
+        <B><FONT color=#a52a2a>public</FONT></B>:
+            ManagedPointer();
+            ManagedPointer(T* arg);
+            ManagedPointer(<B><FONT color=#2e8b57>const</FONT></B> ManagedPointer& arg);
+            <B><FONT color=#2e8b57>virtual</FONT></B> ~ManagedPointer();
+            <B><FONT color=#2e8b57>void</FONT></B> assign(<B><FONT color=#2e8b57>const</FONT></B> ManagedPointer& arg);
+
+            <B><FONT color=#2e8b57>const</FONT></B> T& query() <B><FONT color=#2e8b57>const</FONT></B>;
+            T& modify();
+
+        <B><FONT color=#a52a2a>private</FONT></B>:
+            <B><FONT color=#2e8b57>mutable</FONT></B> T* _rep;
+            <B><FONT color=#a52a2a>friend</FONT></B> <B><FONT color=#2e8b57>class</FONT></B> ValueObject<T>;
+    };
+
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ManagedPointer<T>::ManagedPointer() :
+        _rep(<B><FONT color=#a52a2a>new</FONT></B> T)
+    {}
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ManagedPointer<T>::ManagedPointer(T* arg) :
+        _rep(arg)
+    {}
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ManagedPointer<T>::ManagedPointer(<B><FONT color=#2e8b57>const</FONT></B> ManagedPointer& arg) :
+        _rep(arg._rep)
+    {
+        _rep->addReference();
+    }
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> <B><FONT color=#2e8b57>void</FONT></B> ManagedPointer<T>::assign(<B><FONT color=#2e8b57>const</FONT></B> ManagedPointer& arg)
+    {
+        <B><FONT color=#a52a2a>if</FONT></B> (<B><FONT color=#a52a2a>this</FONT></B> != &arg)
+        {
+            _rep->removeReference();
+            arg._rep->addReference();
+            _rep = arg._rep;
+        }
+    }
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ManagedPointer<T>::~ManagedPointer()
+    {
+        _rep->removeReference();
+    }
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> <B><FONT color=#2e8b57>const</FONT></B> T& ManagedPointer<T>::query() <B><FONT color=#2e8b57>const</FONT></B>
+    {
+        <B><FONT color=#a52a2a>return</FONT></B> *_rep;
+    }
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> T& ManagedPointer<T>::modify()
+    {
+        <B><FONT color=#a52a2a>return</FONT></B> *_rep;
+    }
+
+}
+
+<FONT color=#a020f0>#endif</FONT>
+
+
+<P><hr><p>
+<h2>ValueObject.h</h2>
+<FONT color=#a020f0>#ifndef _utilities__ValueObject_h</FONT>
+<FONT color=#a020f0>#define _utilities__ValueObject_h</FONT>
+
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"utilities/ManagedPointer.h"</FONT>
+
+<B><FONT color=#2e8b57>namespace</FONT></B> utilities
+{
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>class</FONT></B> ValueObject : <B><FONT color=#a52a2a>public</FONT></B> ManagedPointer<T>
+    {
+        <B><FONT color=#a52a2a>public</FONT></B>:
+            ValueObject();
+            ValueObject(T* arg);
+            ValueObject(<B><FONT color=#2e8b57>const</FONT></B> ValueObject& arg);
+            
+            T& modify();
+    };
+
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ValueObject<T>::ValueObject() :
+        ManagedPointer<T>(<B><FONT color=#a52a2a>new</FONT></B> T)
+    {}
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ValueObject<T>::ValueObject(T* arg) :
+        ManagedPointer<T>(arg)
+    {}
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> ValueObject<T>::ValueObject(<B><FONT color=#2e8b57>const</FONT></B> ValueObject& arg) :
+        ManagedPointer<T>(arg)
+    {}
+
+    <B><FONT color=#2e8b57>template</FONT></B><<B><FONT color=#2e8b57>class</FONT></B> T> <B><FONT color=#2e8b57>inline</FONT></B> T& ValueObject<T>::modify()
+    {
+        <B><FONT color=#a52a2a>if</FONT></B> (_rep->getReferenceCount() > <FONT color=#ff00ff>1</FONT>)
+        {
+            _rep->removeReference();
+            _rep=_rep->clone();
+        }
+        <B><FONT color=#a52a2a>return</FONT></B> *_rep;
+    }
+
+}
+<FONT color=#a020f0>#endif</FONT>
+<p><hr><p>
+<h2>test_ManagedRepresentation.cpp</h2>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"test_support.h"</FONT>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"ManagedRepresentation.h"</FONT>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"ManagedPointer.h"</FONT>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>"ValueObject.h"</FONT>
+
+<B><FONT color=#a52a2a>using</FONT></B> <B><FONT color=#2e8b57>namespace</FONT></B> utilities;
+
+<B><FONT color=#2e8b57>class</FONT></B> Representation : <B><FONT color=#a52a2a>public</FONT></B> ManagedRepresentation
+{
+    <B><FONT color=#a52a2a>public</FONT></B>:
+        Representation(<B><FONT color=#2e8b57>int</FONT></B> v) : ManagedRepresentation(), _value(v) {}
+        Representation(<B><FONT color=#2e8b57>const</FONT></B> Representation& arg) : ManagedRepresentation(), _value(arg._value) {}
+        Representation* clone() { <B><FONT color=#a52a2a>return</FONT></B> <B><FONT color=#a52a2a>new</FONT></B> Representation(*<B><FONT color=#a52a2a>this</FONT></B>); }
+
+        <B><FONT color=#2e8b57>int</FONT></B> getValue() <B><FONT color=#2e8b57>const</FONT></B> { <B><FONT color=#a52a2a>return</FONT></B> _value; }
+        <B><FONT color=#2e8b57>void</FONT></B> setValue(<B><FONT color=#2e8b57>int</FONT></B> v) {_value = v;}
+    <B><FONT color=#a52a2a>private</FONT></B>:
+        <B><FONT color=#2e8b57>int</FONT></B> _value;
+};
+
+<B><FONT color=#2e8b57>class</FONT></B> Pointer : <B><FONT color=#a52a2a>public</FONT></B> ManagedPointer<Representation>
+{
+    <B><FONT color=#a52a2a>public</FONT></B>:
+        Pointer(<B><FONT color=#2e8b57>int</FONT></B> v) : ManagedPointer<Representation>(<B><FONT color=#a52a2a>new</FONT></B> Representation(v)) {}
+        Pointer(<B><FONT color=#2e8b57>const</FONT></B> Pointer& arg) : ManagedPointer<Representation>(arg) {}
+        Pointer& operator=(<B><FONT color=#2e8b57>const</FONT></B> Pointer& arg) {assign(arg); <B><FONT color=#a52a2a>return</FONT></B> *<B><FONT color=#a52a2a>this</FONT></B>;}
+
+        <B><FONT color=#2e8b57>int</FONT></B> getValue() <B><FONT color=#2e8b57>const</FONT></B> {<B><FONT color=#a52a2a>return</FONT></B> query().getValue();}
+        <B><FONT color=#2e8b57>void</FONT></B> setValue(<B><FONT color=#2e8b57>int</FONT></B> v) {modify().setValue(v);}
+};
+
+<B><FONT color=#2e8b57>class</FONT></B> Value : <B><FONT color=#a52a2a>public</FONT></B> ValueObject<Representation>
+{
+    <B><FONT color=#a52a2a>public</FONT></B>:
+        Value(<B><FONT color=#2e8b57>int</FONT></B> v) : ValueObject<Representation>(<B><FONT color=#a52a2a>new</FONT></B> Representation(v)) {}
+        Value(<B><FONT color=#2e8b57>const</FONT></B> Value& arg) : ValueObject<Representation>(arg) {}
+        Value& operator=(<B><FONT color=#2e8b57>const</FONT></B> Value& arg) {assign(arg); <B><FONT color=#a52a2a>return</FONT></B> *<B><FONT color=#a52a2a>this</FONT></B>;}
+
+        <B><FONT color=#2e8b57>int</FONT></B> getValue() <B><FONT color=#2e8b57>const</FONT></B> {<B><FONT color=#a52a2a>return</FONT></B> query().getValue();}
+        <B><FONT color=#2e8b57>void</FONT></B> setValue(<B><FONT color=#2e8b57>int</FONT></B> v) {modify().setValue(v);}
+};
+
+<B><FONT color=#2e8b57>void</FONT></B> test_Pointer()
+{
+    Pointer p1(<FONT color=#ff00ff>1</FONT>);
+    Pointer p2(<FONT color=#ff00ff>2</FONT>);
+
+    TEST_EQUAL(p1.getValue(), <FONT color=#ff00ff>1</FONT>)
+    TEST_EQUAL(p2.getValue(), <FONT color=#ff00ff>2</FONT>)
+
+    Pointer p3(-<FONT color=#ff00ff>1</FONT>);
+    p3=p1;
+    TEST_EQUAL(p3.getValue(), <FONT color=#ff00ff>1</FONT>)
+    p3.setValue(<FONT color=#ff00ff>3</FONT>);
+    TEST_EQUAL(p3.getValue(), <FONT color=#ff00ff>3</FONT>)
+    TEST_EQUAL(p1.getValue(), <FONT color=#ff00ff>3</FONT>)
+
+    Pointer p4(p1);
+    TEST_EQUAL(p4.getValue(), <FONT color=#ff00ff>3</FONT>)
+    p4.setValue(<FONT color=#ff00ff>4</FONT>);
+    TEST_EQUAL(p4.getValue(), <FONT color=#ff00ff>4</FONT>)
+    TEST_EQUAL(p1.getValue(), <FONT color=#ff00ff>4</FONT>)
+}
+
+<B><FONT color=#2e8b57>void</FONT></B> test_Value()
+{
+    Value v1(<FONT color=#ff00ff>11</FONT>);
+    Value v2(<FONT color=#ff00ff>22</FONT>);
+
+    TEST_EQUAL(v1.getValue(), <FONT color=#ff00ff>11</FONT>)
+    TEST_EQUAL(v2.getValue(), <FONT color=#ff00ff>22</FONT>)
+
+    Value v3=<FONT color=#ff00ff>33</FONT>;
+    TEST_EQUAL(v3.getValue(), <FONT color=#ff00ff>33</FONT>)
+    v3=v1;
+    TEST_EQUAL(v3.getValue(), <FONT color=#ff00ff>11</FONT>)
+    v3.setValue(<FONT color=#ff00ff>33</FONT>);
+    TEST_EQUAL(v3.getValue(), <FONT color=#ff00ff>33</FONT>)
+    TEST_EQUAL(v1.getValue(), <FONT color=#ff00ff>11</FONT>)
+
+    Value v4(v1);
+    TEST_EQUAL(v4.getValue(), <FONT color=#ff00ff>11</FONT>)
+    v4.setValue(<FONT color=#ff00ff>44</FONT>);
+    TEST_EQUAL(v4.getValue(), <FONT color=#ff00ff>44</FONT>)
+    TEST_EQUAL(v1.getValue(), <FONT color=#ff00ff>11</FONT>)
+}
+
+<B><FONT color=#2e8b57>void</FONT></B> test_ManagedRepresentation()
+{
+    test_Pointer();
+    test_Value();
+}
+<p>
+<hr>
+<h2>test_support.h</h2>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff>  iostream> </FONT>
+<FONT color=#a020f0>#include </FONT><FONT color=#ff00ff> stdexcept> </FONT>
+
+<B><FONT color=#2e8b57>extern</FONT></B> <B><FONT color=#2e8b57>int</FONT></B> error_count;
+
+<FONT color=#a020f0>#ifdef DEBUG</FONT>
+<FONT color=#a020f0>#define DEBUG_OUT(x,y) {std::cerr << </FONT><FONT color=#ff00ff>"DEBUG: "</FONT><FONT color=#a020f0> << </FONT><FONT color=#ff00ff>__FILE__</FONT><FONT color=#a020f0> << </FONT><FONT color=#ff00ff>" ["</FONT><FONT color=#a020f0> << (</FONT><FONT color=#ff00ff>__LINE__</FONT><FONT color=#a020f0>) << </FONT><FONT color=#ff00ff>"] : "</FONT><FONT color=#a020f0> << #x << </FONT><FONT color=#ff00ff>" "</FONT><FONT color=#a020f0> << y << std::endl;}</FONT>
+<FONT color=#a020f0>#else</FONT>
+<FONT color=#a020f0>#define DEBUG_OUT(x,y)</FONT>
+<FONT color=#a020f0>#endif</FONT>
+
+<FONT color=#a020f0>#define FAIL(x) { error_count++; std::cerr << </FONT><FONT color=#ff00ff>"ERROR: "</FONT><FONT color=#a020f0> << </FONT><FONT color=#ff00ff>__FILE__</FONT><FONT color=#a020f0> << </FONT><FONT color=#ff00ff>" ["</FONT><FONT color=#a020f0> << (</FONT><FONT color=#ff00ff>__LINE__</FONT><FONT color=#a020f0>) << </FONT><FONT color=#ff00ff>"] : "</FONT><FONT color=#a020f0> << x << std::endl;}</FONT>
+
+<FONT color=#a020f0>#define TEST(x) { DEBUG_OUT(TEST, #x) </FONT><B><FONT color=#a52a2a>if</FONT></B><FONT color=#a020f0> (!(x)) FAIL(#x)}</FONT>
+
+<FONT color=#a020f0>#define TEST_EQUAL(x,y) { DEBUG_OUT(TEST_EQUAL, #x << </FONT><FONT color=#ff00ff>","</FONT><FONT color=#a020f0> << #y) </FONT><B><FONT color=#a52a2a>if</FONT></B><FONT color=#a020f0> ((x) != (y)) FAIL(#x << </FONT><FONT color=#ff00ff>" == "</FONT><FONT color=#a020f0> << #y << </FONT><FONT color=#ff00ff>" ("</FONT><FONT color=#a020f0> << (x) << </FONT><FONT color=#ff00ff>" != "</FONT><FONT color=#a020f0> << (y) << </FONT><FONT color=#ff00ff>")"</FONT><FONT color=#a020f0>) }</FONT>
+
+<FONT color=#a020f0>#define TEST_CATCH(e,x) { DEBUG_OUT(TEST_CATCH, #e) </FONT><B><FONT color=#a52a2a>try</FONT></B><FONT color=#a020f0> { {x;} FAIL(</FONT><FONT color=#ff00ff>"exception ("</FONT><FONT color=#a020f0> << #e << </FONT><FONT color=#ff00ff>") not thrown: "</FONT><FONT color=#a020f0> << #x) } </FONT><B><FONT color=#a52a2a>catch</FONT></B><FONT color=#a020f0> (e) {} }</FONT>
+</PRE>
+<hr>
+comments: <a href=mailto:dave@whipp.name>mailto:dave@whipp.name</a>
+<br>
+last modified: 26 May 2000
+<br>
+<a href=/>home</a>
+</BODY>
+</HTML>
+

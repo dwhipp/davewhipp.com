@@ -1,0 +1,498 @@
+<HTML>
+<HEAD>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<META NAME="GENERATOR" CONTENT="Adobe FrameMaker 5.5/HTML Export Filter">
+<TITLE> Game of Go</TITLE></HEAD>
+<BODY BGCOLOR="wheat">
+
+<DIV>
+<H1>
+<A NAME="pgfId=997548">
+ </A>
+Game of Go</H1>
+<P CLASS="Body">
+<A NAME="pgfId=997654">
+ </A>
+This example shows the use of the DFD in a complete model. The initial specification came from a usenet post by Robert Martin <rmartin@oma.com> on comp.object in October 1998:</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997670">
+ </A>
+The game of Go is played on a 19X19 grid of lines.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997671">
+ </A>
+One player has a pile of white stones and the other player has a pile of black stones.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997673">
+ </A>
+The players take turns putting stones where the lines intersect; the white player goes first.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997675">
+ </A>
+Every stone has at most four neighbors, one at each of the adjacent intersections.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997677">
+ </A>
+Stones on the edge of the board can have only three neighbors.  Stones at the corners can have only two.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997679">
+ </A>
+A stone is alive if:</LI>
+<ul>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997680">
+ </A>
+  it is adjacent to an empty intersection</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997681">
+ </A>
+  it is adjacent to a live stone of the same color.</LI>
+</ul>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997683">
+ </A>
+Dead stones are removed from the board and players are not allowed to put a stone in that space on their next turn.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997686">
+ </A>
+An empty intersection is unclaimed if it is adjacent to stones of both colors or adjacent to an unclaimed intersection.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997689">
+ </A>
+An empty intersection is claimed by a color if it is not unclaimed and is adjacent to a stone of that color, or is adjacent to an empty intersection claimed by that color.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997693">
+ </A>
+The game ends when both players agree it is over.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=997695">
+ </A>
+The score for each player is the total number of claimed spaces for his color minus the number of his stones that died.</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1004974">
+ </A>
+The winning player has the highest score.</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1004975">
+ </A>
+I had to change the rules for a square being claimed: I didn't like the fact that a space can be claimed by both players. So in that case, I decided that neither player should claim it. This doesn't effect the relative scores of the players. The change simplies the model a little.</P>
+<P CLASS="Body">
+<A NAME="pgfId=998771">
+ </A>
+I originally modelled it as a single domain; but I split it into 2 after realising that the description of the grid was not relevant to the model. So my model just contains spaces and neighbours. I'll concentrate on the main application domain first.</P>
+<DIV>
+<H2>
+<A NAME="pgfId=1004907">
+ </A>
+The Application Domain (Game of Go)</H2>
+<P CLASS="Body">
+<A NAME="pgfId=1003719">
+ </A>
+The control-interface to the game of go is:</P>
+<TABLE BORDER="1">
+<CAPTION>
+<H6 CLASS="TableTitle">
+<A NAME="pgfId=998667">
+ </A>
+Input Wormholes</H6>
+</CAPTION>
+<TR>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998675">
+ </A>
+Start Game</P>
+</TD>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998677">
+ </A>
+Used to request the start of a new game.</P>
+</TD>
+</TR>
+<TR>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998679">
+ </A>
+Place Stone</P>
+</TD>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998681">
+ </A>
+Places a stone of a specified color in a specified space.</P>
+</TD>
+</TR>
+<TR>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998683">
+ </A>
+End Game</P>
+</TD>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998685">
+ </A>
+Used when the players agree to end the game.</P>
+</TD>
+</TR>
+</TABLE>
+<TABLE BORDER="1">
+<CAPTION>
+<H6 CLASS="TableTitle">
+<A NAME="pgfId=998719">
+ </A>
+Output Wormholes</H6>
+</CAPTION>
+<TR>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998723">
+ </A>
+Request Move</P>
+</TD>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998725">
+ </A>
+Requests a move from a specified player</P>
+</TD>
+</TR>
+<TR>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998727">
+ </A>
+Move was Invalid</P>
+</TD>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998729">
+ </A>
+Informs that the move was invalid; implicity requests another attempt.</P>
+</TD>
+</TR>
+<TR>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998731">
+ </A>
+Game Complete</P>
+</TD>
+<TD ROWSPAN="1" COLSPAN="1">
+<P CLASS="CellBody">
+<A NAME="pgfId=998733">
+ </A>
+Notifies that the game is over (a result of an End Game request).</P>
+</TD>
+</TR>
+</TABLE>
+</DIV>
+<DIV>
+<H2>
+<A NAME="pgfId=997775">
+ </A>
+Domain Level Diagrams</H2>
+<DIV>
+<H3>
+<A NAME="pgfId=1004912">
+ </A>
+The Object Information Model</H3>
+<DIV>
+<IMG SRC="game_of_go-1.gif">
+</DIV>
+</DIV>
+<DIV>
+<H3>
+<A NAME="pgfId=997965">
+ </A>
+The M1 DFD</H3>
+<P CLASS="Body">
+<A NAME="pgfId=1004915">
+ </A>
+This is used to calculate the scores:</P>
+<DIV>
+<IMG SRC="game_of_go-2.gif">
+</DIV>
+</DIV>
+<DIV>
+<H3>
+<A NAME="pgfId=998146">
+ </A>
+The M2 DFD </H3>
+<P CLASS="Body">
+<A NAME="pgfId=1004916">
+ </A>
+This is used to work out if a stone is alive:</P>
+<DIV>
+<IMG SRC="game_of_go-3.gif">
+</DIV>
+</DIV>
+<DIV>
+<H3>
+<A NAME="pgfId=1004928">
+ </A>
+Wormholes</H3>
+<P CLASS="Body">
+<A NAME="pgfId=1004925">
+ </A>
+There are 3 input wormholes, each requiring an SDFD. They are all very trivial:</P>
+<P CLASS="Body">
+<A NAME="pgfId=999955">
+ </A>
+Start Game</P>
+<DIV>
+<IMG SRC="game_of_go-4.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=999956">
+ </A>
+Place Stone</P>
+<DIV>
+<IMG SRC="game_of_go-5.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=999957">
+ </A>
+End Game</P>
+<DIV>
+<IMG SRC="game_of_go-6.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=999952">
+ </A>
+</P>
+</DIV>
+</DIV>
+<DIV>
+<H2>
+<A NAME="pgfId=999947">
+ </A>
+Active Objects</H2>
+<P CLASS="Body">
+<A NAME="pgfId=1004929">
+ </A>
+There are 2 active objects in the model: "Game" which models the sequencing of turns (and also kills stones between turns) and "Player", which models the turn.</P>
+<DIV>
+<H3>
+<A NAME="pgfId=1004930">
+ </A>
+"Game"</H3>
+<P CLASS="Body">
+<A NAME="pgfId=998452">
+ </A>
+The STD of "Game" is:</P>
+<DIV>
+<IMG SRC="game_of_go-7.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1000339">
+ </A>
+State 1: Ready for New Game</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000507">
+ </A>
+No current player</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000654">
+ </A>
+(wormhole) game complete</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000520">
+ </A>
+State 2: Starting Game</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000522">
+ </A>
+all occupied spaces become empty</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000523">
+ </A>
+all recently killed spaces become available</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000524">
+ </A>
+(event) current player is "white"</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000525">
+ </A>
+State 3: Game in Progrss</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000528">
+ </A>
+all not-alive stones are killed (occupied spaces migrate to empty)</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1003621">
+ </A>
+increment players' dead-stones count accordingly</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000529">
+ </A>
+previous empty spaces killed by current player are now available</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000530">
+ </A>
+event to next player that its their turn</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000659">
+ </A>
+State 4: Ending Game</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000660">
+ </A>
+(event) cancel current turn</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000505">
+ </A>
+ADFD for "Game" state 1. "Ready for New Game"</P>
+<DIV>
+<IMG SRC="game_of_go-8.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1000373">
+ </A>
+ADFD for "Game" state 2. "Starting Game"</P>
+<DIV>
+<IMG SRC="game_of_go-9.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1000434">
+ </A>
+ADFD for "Game" state 3. "Game In Progress"</P>
+<DIV>
+<IMG SRC="game_of_go-10.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1000703">
+ </A>
+ADFD for "Game" state 4. "Ending Game"</P>
+<DIV>
+<IMG SRC="game_of_go-11.gif">
+</DIV>
+</DIV>
+<DIV>
+<H3>
+<A NAME="pgfId=1000397">
+ </A>
+"Player"</H3>
+<P CLASS="Body">
+<A NAME="pgfId=1004931">
+ </A>
+State Model for "Player":</P>
+<DIV>
+<IMG SRC="game_of_go-12.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=999014">
+ </A>
+State 1: Waiting for Turn</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000533">
+ </A>
+(event) turn is complete</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000534">
+ </A>
+State 2: Requesting Move</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000536">
+ </A>
+this player is current player</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000537">
+ </A>
+(wormhole) request the move</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000538">
+ </A>
+State 3: Waiting for Valid Move</P>
+<UL>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000540">
+ </A>
+if move is to occupied space then error (wormhole)</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000541">
+ </A>
+if move is to recently killed space then error (wormhole)</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000542">
+ </A>
+otherwise migrate the selected empty space to be occupied</LI>
+<LI CLASS="Bulleted">
+<A NAME="pgfId=1000543">
+ </A>
+and signal that turn is complete (self-generate event)</LI>
+</UL>
+<P CLASS="Body">
+<A NAME="pgfId=1000816">
+ </A>
+</P>
+<P CLASS="Body">
+<A NAME="pgfId=1001566">
+ </A>
+ADFD for "Player" state 1. "Waiting for Turn"</P>
+<DIV>
+<IMG SRC="game_of_go-13.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1000878">
+ </A>
+ADFD for "Player" state 2. "Requesting Move"</P>
+<DIV>
+<IMG SRC="game_of_go-14.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1000899">
+ </A>
+ADFD for "Player" state 3. "Waiting for Valid Move"</P>
+<DIV>
+<IMG SRC="game_of_go-15.gif">
+</DIV>
+</DIV>
+</DIV>
+<DIV>
+<H2>
+<A NAME="pgfId=1000771">
+ </A>
+The Board domain</H2>
+<P CLASS="Body">
+<A NAME="pgfId=1003720">
+ </A>
+This domain consists of a set of mathematically linked passive objects. Its purpose is to define the structure of the board on which the game of go is played.</P>
+<DIV>
+<IMG SRC="game_of_go-16.gif">
+</DIV>
+<P CLASS="Body">
+<A NAME="pgfId=1003840">
+ </A>
+The only other diagram required to completely describe this domain is the DFD. Note that I have used the notational convenience of labelling attributes on the output of an object-node (Intersection) instead of drawing 2 separate boxes with 4 dataflows, for the individual attributes:</P>
+<DIV>
+<IMG SRC="game_of_go-17.gif">
+</DIV>
+</DIV>
+</DIV>
+<br><hr>
+<br><a href=./>Up</a>
+<br><a href=../>Home</a>
+<hr>
+<i>&copy; Dave Whipp, Nov 1998</i>
+</BODY>
+</HTML>
+

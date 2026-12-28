@@ -1,0 +1,461 @@
+<html>
+<head>
+  <title>~/web/csim/multi.cpp.html</title>
+  <meta name="Generator" content="Vim/6.1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body bgcolor="#ffffff" text="#000000">
+<pre>
+<font color="#0000ff">/*</font><font color="#0000ff"> ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">                                                                          */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">    Fast-Chip Incorporated    (www.fast-chip.com)                         */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">                                                                          */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">    Copyright 2002                                                        */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">    All Rights Reserved                                                   */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">    Patent Pending                                                        */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">                                                                          */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">  $Header$    */</font>
+<font color="#0000ff">/*</font><font color="#0000ff">                                                                          */</font>
+<font color="#0000ff">/*</font><font color="#0000ff"> ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&lt;cassert&gt;</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&lt;iostream&gt;</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&lt;vector&gt;</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&lt;queue&gt;</font>
+
+<font color="#a020f0">#include </font><font color="#ff00ff">&quot;Pipeline.h&quot;</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&quot;threading.h&quot;</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&quot;synch_point.h&quot;</font>
+<font color="#a020f0">#include </font><font color="#ff00ff">&quot;Operation.h&quot;</font>
+
+<font color="#2e8b57"><b>template</b></font>&lt;<font color="#2e8b57"><b>class</b></font> T&gt;
+<font color="#2e8b57"><b>class</b></font> Memory
+{
+    <font color="#a52a2a"><b>public</b></font>:
+        <font color="#2e8b57"><b>class</b></font> Specification
+        {
+            <font color="#a52a2a"><b>public</b></font>:
+                <font color="#2e8b57"><b>virtual</b></font> <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> number_of_entries () <font color="#2e8b57"><b>const</b></font> = <font color="#ff00ff">0</font>;
+                <font color="#2e8b57"><b>virtual</b></font> <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> number_of_banks () <font color="#2e8b57"><b>const</b></font> = <font color="#ff00ff">0</font>;
+                <font color="#2e8b57"><b>virtual</b></font> <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> bank_latency () <font color="#2e8b57"><b>const</b></font> = <font color="#ff00ff">0</font>;
+
+                <font color="#2e8b57"><b>virtual</b></font> SynchPoint *create_synch_point ( <font color="#2e8b57"><b>int</b></font> bank ) = <font color="#ff00ff">0</font>;
+
+                <font color="#2e8b57"><b>virtual</b></font> ~Specification() {}
+        };
+
+        Specification *_spec;
+        std::vector&lt;T&gt; _data;
+        Mutex *_bank;
+
+        Memory(Specification&amp; spec) :
+            _spec(&amp;spec),
+            _data( spec.number_of_entries() ),
+            _bank( <font color="#a52a2a"><b>new</b></font> Mutex[spec.number_of_banks()] )
+        {
+            <font color="#a52a2a"><b>for</b></font> (<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> i=<font color="#ff00ff">0</font>; i &lt; spec.number_of_banks(); i++ )
+            {
+                MutexArb arb(make_fifo_arb);
+                SynchPoint *synch = spec.create_synch_point( i );
+                _bank[i].associate_arbitrator( arb );
+                _bank[i].associate_synch_point( <font color="#ff00ff">0</font>, synch );
+            }
+        }
+
+        <font color="#2e8b57"><b>void</b></font> write(<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> index, T value)
+        {
+            Lock lock(_bank[ index % _spec-&gt;number_of_banks() ]);
+            CLK_1X.wait(_spec-&gt;bank_latency());
+
+<font color="#0000ff">//std::cout &lt;&lt; &quot;### wr &quot; &lt;&lt; index &lt;&lt; &quot; &quot; &lt;&lt; value &lt;&lt; &quot; &quot; &lt;&lt; pref_scheduler-&gt;current_time() </font>
+<font color="#0000ff">//  &lt;&lt; &quot; for &quot; &lt;&lt; pref_scheduler-&gt;current_thread() &lt;&lt; std::endl;</font>
+            _data[index] = value;
+        }
+
+        T read(<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> index) <font color="#2e8b57"><b>const</b></font>
+        {
+            Lock lock(_bank[ index % _spec-&gt;number_of_banks() ]);
+            CLK_1X.wait(_spec-&gt;bank_latency());
+
+<font color="#0000ff">//std::cout &lt;&lt; &quot;### rd &quot; &lt;&lt; index &lt;&lt; &quot; &quot; &lt;&lt; _data[index] &lt;&lt; &quot; &quot; &lt;&lt; pref_scheduler-&gt;current_time() </font>
+<font color="#0000ff">//  &lt;&lt; &quot; for &quot; &lt;&lt; pref_scheduler-&gt;current_thread() &lt;&lt; std::endl;</font>
+            <font color="#a52a2a"><b>return</b></font> _data[index];
+        }
+
+        T peek(<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> index) <font color="#2e8b57"><b>const</b></font>
+        {
+            <font color="#a52a2a"><b>return</b></font> _data[index];
+        }
+
+        <font color="#2e8b57"><b>class</b></font> LazyReadOp : <font color="#a52a2a"><b>public</b></font> Operation&lt;T&gt;
+        {
+            <font color="#a52a2a"><b>public</b></font>:
+
+                Memory&lt;T&gt;*   _mem;
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _index;
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _ref_count;
+
+                LazyReadOp( Memory&lt;T&gt;* mem, <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> index ) :
+                    _mem(mem),
+                    _index(index),
+                    _ref_count(<font color="#ff00ff">1</font>)
+                {}
+
+                ~LazyReadOp()
+                {
+                    join(); <font color="#0000ff">// detach?</font>
+                }
+
+                <font color="#2e8b57"><b>void</b></font> run()
+                {
+                    reply( _mem-&gt;read( _index ) );
+                }
+        };
+
+
+        Lazy&lt;T&gt; lazy_read( <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> index )
+        {
+            LazyReadOp* op = <font color="#a52a2a"><b>new</b></font> LazyReadOp( <font color="#a52a2a"><b>this</b></font>, index );
+            <font color="#a52a2a"><b>return</b></font> Lazy&lt;T&gt;(op);
+        }
+};
+
+<font color="#2e8b57"><b>class</b></font> PriorityQueue
+{
+    <font color="#a52a2a"><b>public</b></font>:
+
+        <font color="#2e8b57"><b>class</b></font> PipeSpec : <font color="#a52a2a"><b>public</b></font> Pipeline::Specification, <font color="#a52a2a"><b>public</b></font> SynchPointFactory
+        {
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _number_of_stages;
+
+            <font color="#a52a2a"><b>public</b></font>:
+                PipeSpec(<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> size) :
+                    SynchPointFactory( <font color="#ff00ff">&quot;</font><font color="#6a5acd">%s</font><font color="#ff00ff"> </font><font color="#6a5acd">%d</font><font color="#ff00ff">&quot;</font> ),
+                    _number_of_stages(size)
+                {}
+
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> number_of_stages() <font color="#2e8b57"><b>const</b></font> { <font color="#a52a2a"><b>return</b></font> _number_of_stages; }
+
+                SynchPoint *create_synch_point( <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> stage )
+                {
+                    <font color="#a52a2a"><b>return</b></font> SynchPointFactory::create_synch_point( <font color="#ff00ff">0</font>, <font color="#ff00ff">&quot;stage&quot;</font>, stage );
+                }
+        };
+
+        <font color="#2e8b57"><b>class</b></font> MemSpec : <font color="#a52a2a"><b>public</b></font> Memory&lt;<font color="#2e8b57"><b>int</b></font>&gt;::Specification, <font color="#a52a2a"><b>public</b></font> SynchPointFactory
+        {
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _number_of_entries;
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _number_of_banks;
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _bank_latency;
+
+            <font color="#a52a2a"><b>public</b></font>:
+                MemSpec( <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> size, <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> banks, <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> latency ) :
+                    SynchPointFactory( <font color="#ff00ff">&quot;</font><font color="#6a5acd">%s</font><font color="#ff00ff"> </font><font color="#6a5acd">%d</font><font color="#ff00ff">&quot;</font> ),
+                    _number_of_entries(size),
+                    _number_of_banks(banks),
+                    _bank_latency(latency)
+                {}
+
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> number_of_entries () <font color="#2e8b57"><b>const</b></font> { <font color="#a52a2a"><b>return</b></font> _number_of_entries; }
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> number_of_banks () <font color="#2e8b57"><b>const</b></font> { <font color="#a52a2a"><b>return</b></font> _number_of_banks; }
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> bank_latency () <font color="#2e8b57"><b>const</b></font> { <font color="#a52a2a"><b>return</b></font> _bank_latency; }
+
+                SynchPoint *create_synch_point ( <font color="#2e8b57"><b>int</b></font> bank )
+                {
+                    <font color="#a52a2a"><b>return</b></font> SynchPointFactory::create_synch_point( <font color="#ff00ff">0</font>, <font color="#ff00ff">&quot;bank&quot;</font>, bank );
+                }
+        };
+
+        PipeSpec _pipe_spec;
+        MemSpec _mem_spec;
+
+        Pipeline _pipeline;
+        Memory&lt;<font color="#2e8b57"><b>int</b></font>&gt; _array;
+        <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> _size;
+
+        PriorityQueue(<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> levels) :
+            _pipe_spec( levels ),
+            _mem_spec( (<font color="#ff00ff">1</font>&lt;&lt;levels) - <font color="#ff00ff">1</font>, <font color="#ff00ff">4</font>, <font color="#ff00ff">8</font> ),
+            _pipeline( _pipe_spec ),
+            _array( _mem_spec ),
+            _size(<font color="#ff00ff">0</font>)
+        {
+            Assert(levels&lt;<font color="#ff00ff">32</font>);
+        }
+
+        ~PriorityQueue()
+        {
+            <font color="#0000ff">//_pipeline.join_all()</font>
+        }
+
+        <font color="#2e8b57"><b>bool</b></font> empty () <font color="#2e8b57"><b>const</b></font>
+        {
+            <font color="#a52a2a"><b>return</b></font> _size == <font color="#ff00ff">0</font>;
+        }
+
+        <font color="#2e8b57"><b>int</b></font> front() <font color="#2e8b57"><b>const</b></font>
+        {
+            Assert( ! empty() );
+
+            <font color="#a52a2a"><b>return</b></font> _array.read(<font color="#ff00ff">0</font>);
+        }
+
+
+
+        <font color="#2e8b57"><b>struct</b></font> Empty : std::exception
+        {
+            <font color="#2e8b57"><b>const</b></font> <font color="#2e8b57"><b>char</b></font> *what() <font color="#2e8b57"><b>const</b></font> { <font color="#a52a2a"><b>return</b></font> <font color="#ff00ff">&quot;PriorityQueue is empty&quot;</font>; }
+        };
+
+        <font color="#2e8b57"><b>class</b></font> GetAndRemoveOp : <font color="#a52a2a"><b>public</b></font> Operation&lt;<font color="#2e8b57"><b>int</b></font>, Empty&gt;, <font color="#a52a2a"><b>public</b></font> Pipeline::Traversal
+        {
+            PriorityQueue *_queue;
+
+            <font color="#a52a2a"><b>public</b></font>:
+                GetAndRemoveOp(PriorityQueue *queue) :
+                        Pipeline::Traversal( queue-&gt;_pipeline ),
+                        _queue(queue)
+                {}
+
+                <font color="#2e8b57"><b>void</b></font> run()
+                {
+                    start_traversal( <font color="#a52a2a"><b>this</b></font> );
+                    _queue-&gt;get_and_remove(<font color="#a52a2a"><b>this</b></font>);
+                    finish_traversal();
+                }
+        };
+
+        <font color="#2e8b57"><b>int</b></font> get_and_remove()
+        {
+            GetAndRemoveOp *op = <font color="#a52a2a"><b>new</b></font> GetAndRemoveOp(<font color="#a52a2a"><b>this</b></font>);
+            <font color="#a52a2a"><b>return</b></font> op-&gt;call();
+        }
+
+        <font color="#2e8b57"><b>void</b></font> get_and_remove(GetAndRemoveOp *op)
+        {
+            <font color="#a52a2a"><b>if</b></font> (empty())
+            {
+                op-&gt;exception( Empty() );
+                <font color="#a52a2a"><b>return</b></font>;
+            }
+
+            op-&gt;reply(front());
+
+            op-&gt;stall();
+
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> deletion_point = <font color="#ff00ff">0</font>;
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> end_element = --_size;
+
+            <font color="#a52a2a"><b>while</b></font> ( deletion_point*<font color="#ff00ff">2</font>+<font color="#ff00ff">1</font> &lt; end_element )
+            {
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> left_child = deletion_point*<font color="#ff00ff">2</font> + <font color="#ff00ff">1</font>;
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> right_child = left_child + <font color="#ff00ff">1</font>;
+
+                Lazy&lt;<font color="#2e8b57"><b>int</b></font>&gt; left_value = _array.lazy_read(left_child);
+                <font color="#2e8b57"><b>int</b></font> right_value = _array.read(right_child);
+
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> moved_child;
+                <font color="#2e8b57"><b>int</b></font> moved_value;
+
+                <font color="#a52a2a"><b>if</b></font> (left_value &lt; right_value)
+                {
+                    moved_child = left_child;
+                    moved_value = left_value;
+                }
+                <font color="#a52a2a"><b>else</b></font>
+                {
+                    moved_child = right_child;
+                    moved_value = right_value;
+                }
+
+                _array.write(deletion_point, moved_value);
+                deletion_point = moved_child;
+
+                op-&gt;next();
+            }
+
+            <font color="#a52a2a"><b>if</b></font> (deletion_point != end_element)
+            {
+                <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> value = _array.read(end_element);
+                _array.write(deletion_point, value);
+            }
+        }
+
+
+
+        <font color="#2e8b57"><b>class</b></font> InsertOp : <font color="#a52a2a"><b>public</b></font> Operation&lt;<font color="#2e8b57"><b>void</b></font>&gt;, <font color="#a52a2a"><b>public</b></font> Pipeline::Traversal
+        {
+            <font color="#2e8b57"><b>static</b></font> <font color="#2e8b57"><b>int</b></font> next_id;
+
+            <font color="#2e8b57"><b>int</b></font> _value;
+            PriorityQueue *_queue;
+
+            <font color="#a52a2a"><b>public</b></font>:
+
+            <font color="#2e8b57"><b>int</b></font> _id;
+
+                InsertOp(PriorityQueue *queue, <font color="#2e8b57"><b>int</b></font> value) :
+                    Pipeline::Traversal( queue-&gt;_pipeline ),
+                    _value(value),
+                    _queue(queue),
+                    _id(next_id++)
+                {   }
+
+                <font color="#2e8b57"><b>void</b></font> run()
+                {
+                    start_traversal( <font color="#a52a2a"><b>this</b></font> );
+                    _queue-&gt;insert(<font color="#a52a2a"><b>this</b></font>, _value);
+                    finish_traversal();
+<font color="#0000ff">//std::cout &lt;&lt; &quot;insert op done\n&quot;;</font>
+                }
+
+                <font color="#2e8b57"><b>void</b></font> output_id( std::ostream&amp; os ) <font color="#2e8b57"><b>const</b></font>
+                {
+                    os &lt;&lt; <font color="#ff00ff">&quot;insert:&quot;</font> &lt;&lt; _id;
+                }
+        };
+
+        <font color="#2e8b57"><b>void</b></font> insert (<font color="#2e8b57"><b>int</b></font> value)
+        {
+            InsertOp *op = <font color="#a52a2a"><b>new</b></font> InsertOp(<font color="#a52a2a"><b>this</b></font>, value);
+            op-&gt;call();
+        }
+
+        <font color="#2e8b57"><b>void</b></font> insert (InsertOp *op, <font color="#2e8b57"><b>int</b></font> value)
+        {
+<font color="#0000ff">//          Debug() &lt;&lt; &quot;### Start id=&quot; &lt;&lt; op &lt;&lt; &quot; at time=&quot; &lt;&lt; pref_scheduler-&gt;current_time();</font>
+
+            _size++;
+            op-&gt;reply();
+
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> insertion_point = <font color="#ff00ff">0</font>;
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> number_of_levels = <font color="#ff00ff">0</font>;
+            <font color="#a52a2a"><b>while</b></font> ( ( ~<font color="#ff00ff">0u</font> &lt;&lt; number_of_levels ) &amp; _size )
+            {
+                number_of_levels++;
+            }
+            number_of_levels--;
+
+            <font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> path = _size - (<font color="#ff00ff">1u</font> &lt;&lt; number_of_levels);
+            path &lt;&lt;= <font color="#ff00ff">1</font>;
+
+            <font color="#a52a2a"><b>for</b></font> (<font color="#2e8b57"><b>unsigned</b></font> <font color="#2e8b57"><b>int</b></font> mask = <font color="#ff00ff">1</font> &lt;&lt; number_of_levels; mask != <font color="#ff00ff">1</font> ; mask &gt;&gt;= <font color="#ff00ff">1</font>)
+            {
+                <font color="#2e8b57"><b>int</b></font> node_value = _array.read(insertion_point);
+
+                <font color="#a52a2a"><b>if</b></font> (node_value &gt; value)
+                {
+                    _array.write(insertion_point, value);
+                    value = node_value;
+                }
+
+                insertion_point = insertion_point*<font color="#ff00ff">2</font> + ( (path &amp; mask) ? <font color="#ff00ff">2</font> : <font color="#ff00ff">1</font>);
+
+                op-&gt;next();
+<font color="#0000ff">//              Debug() &lt;&lt; &quot;### Iter id=&quot; &lt;&lt; op &lt;&lt; &quot; mask=&quot; &lt;&lt; mask &lt;&lt; &quot; at time=&quot; &lt;&lt; pref_scheduler-&gt;current_time();</font>
+
+            }
+
+            _array.write(insertion_point, value);
+        }
+
+
+};
+
+<font color="#2e8b57"><b>int</b></font> PriorityQueue::InsertOp::next_id = <font color="#ff00ff">0</font>;
+
+
+<font color="#2e8b57"><b>class</b></font> test_main : <font color="#a52a2a"><b>public</b></font> Thread
+{
+    <font color="#a52a2a"><b>private</b></font>:
+        std::queue&lt;<font color="#2e8b57"><b>int</b></font>&gt; *_in;
+
+    <font color="#a52a2a"><b>public</b></font>:
+        test_main( std::queue&lt;<font color="#2e8b57"><b>int</b></font>&gt; *in ) :
+            _in(in)
+        {}
+
+        <font color="#2e8b57"><b>void</b></font> run()
+        {
+            <font color="#2e8b57"><b>int</b></font> number_of_items = _in-&gt;size();
+            <font color="#2e8b57"><b>int</b></font> count = <font color="#ff00ff">0</font>;
+
+            <font color="#2e8b57"><b>int</b></font> number_of_levels = <font color="#ff00ff">1</font>;
+            <font color="#a52a2a"><b>while</b></font> ( (<font color="#ff00ff">1</font>&lt;&lt;number_of_levels) &lt;= number_of_items ) number_of_levels++;
+            PriorityQueue _q( number_of_levels );
+
+            <font color="#a52a2a"><b>try</b></font>
+            {
+
+                <font color="#a52a2a"><b>while</b></font> (!_in-&gt;empty())
+                {
+                    <font color="#2e8b57"><b>int</b></font> item = _in-&gt;front();
+                    std::cout &lt;&lt; <font color="#ff00ff">&quot;inserted: &quot;</font> &lt;&lt; item &lt;&lt; std::endl;
+                    _q.insert(item);
+                    _in-&gt;pop();
+                }
+
+                std::cout &lt;&lt; <font color="#ff00ff">&quot;inserts are done&quot;</font> &lt;&lt; std::endl;
+
+                <font color="#2e8b57"><b>int</b></font> previous_value = -<font color="#ff00ff">1</font>;
+
+                <font color="#a52a2a"><b>while</b></font> (<font color="#ff00ff">1</font>)
+                {
+                    <font color="#2e8b57"><b>int</b></font> item = _q.get_and_remove();
+                    std::cout &lt;&lt; <font color="#ff00ff">&quot;removed: &quot;</font> &lt;&lt; item &lt;&lt; std::endl;
+
+                    Assert(!count || item &gt; previous_value) &lt;&lt; <font color="#ff00ff">&quot;expect items to be removed in ascending order&quot;</font>;
+                    Assert(count &lt; number_of_items) &lt;&lt; <font color="#ff00ff">&quot;too few items retreived from queue&quot;</font>;
+
+                    count++;
+                }
+            }
+            <font color="#a52a2a"><b>catch</b></font> (<font color="#2e8b57"><b>const</b></font> std::exception&amp; e)
+            {
+                std::cout &lt;&lt; e.what() &lt;&lt; std::endl;
+                Assert(count == number_of_items) &lt;&lt; <font color="#ff00ff">&quot;expected &quot;</font> &lt;&lt; number_of_items &lt;&lt; <font color="#ff00ff">&quot; items; found &quot;</font> &lt;&lt; count;
+                <font color="#a52a2a"><b>return</b></font>;
+            }
+
+            Assert(<font color="#ff00ff">false</font>) &lt;&lt; <font color="#ff00ff">&quot;expected exception to terminate test&quot;</font>;
+        }
+};
+
+
+<font color="#2e8b57"><b>int</b></font> fc_main( <font color="#2e8b57"><b>int</b></font> argc, <font color="#2e8b57"><b>char</b></font>* argv[] )
+{
+    std::queue&lt;<font color="#2e8b57"><b>int</b></font>&gt; in;
+
+    in.push(<font color="#ff00ff">4</font>);
+    in.push(<font color="#ff00ff">3</font>);
+    in.push(<font color="#ff00ff">2</font>);
+    in.push(<font color="#ff00ff">8</font>);
+    in.push(<font color="#ff00ff">6</font>);
+    in.push(<font color="#ff00ff">5</font>);
+    in.push(<font color="#ff00ff">7</font>);
+    in.push(<font color="#ff00ff">1</font>);
+
+    <font color="#a52a2a"><b>if</b></font> ( argc &lt; <font color="#ff00ff">2</font> )
+    {
+        pref_scheduler = timed_scheduler();
+<font color="#0000ff">//      pref_scheduler = posix_scheduler();</font>
+    }
+    <font color="#a52a2a"><b>else</b></font>
+    {
+        pref_scheduler = file_scheduler(argv[<font color="#ff00ff">1</font>]);
+    }
+    {
+        test_main *the_test = <font color="#a52a2a"><b>new</b></font> test_main( &amp;in );
+
+        pref_scheduler-&gt;run_simulation( the_test );
+
+        Debug() &lt;&lt; <font color="#ff00ff">&quot;Done at Scheduler Time = &quot;</font> &lt;&lt; pref_scheduler-&gt;current_time();
+        <font color="#a52a2a"><b>delete</b></font> the_test;
+    }
+    <font color="#a52a2a"><b>delete</b></font> pref_scheduler;
+
+
+    <font color="#a52a2a"><b>return</b></font> <font color="#ff00ff">0</font>;
+}
+</pre>
+</body>
+</html>

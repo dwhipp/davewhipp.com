@@ -1,0 +1,88 @@
+<html> 
+  <head> 
+    <title>Visualizing the Discrete Fourier Transform</title> 
+    <script type="text/javascript" src="fourier.js"></script> 
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta property="og:title"
+        content="Visualizing the Discrete Fourier Transform" />
+    <meta property="og:image" content="fourier.png" />
+    <meta property="og:description" content="Use this interactive demo to understand how a signal is sampled to find its component frequencies."/>
+    <script type="text/javascript">
+      (function() {
+       var po = document.createElement('script'); po.type = 'text/javascript'; po.async = true;
+       po.src = 'https://apis.google.com/js/plusone.js';
+       var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(po, s);
+       })();
+    </script>
+  </head>
+  <body onload='DrawFourier("fourier_main")'>
+    <h1>Here are a few animations to help explain Fourier Transforms</h1>
+    The animations on this page attempt to aid you in the exploration of digital
+    signal processing and the discrete fourier transform. This was inspired by a
+    G+ conversation that pointed to
+    <a
+      href="http://www.altdevblogaday.com/2011/05/17/understanding-the-fourier-transform/">
+      this blog posting</a>
+    which provides a nice explanation -- but people wanted an animation to make
+    it even clearer. Mathematically, the processing of a signal using a DFT is
+    equivalent to projecting that signal onto a spinning rod and sampling the
+    position of the signal in 2-dimensional space as the rod spins.
+    <p>
+    Any "signal" can be described as the sum of a bunch of (sine) waves. You see that
+    signal at the top of the animations. But you also see the signal projected
+    onto a set of rotating rods. If you stare and the white dot on the rod it
+    seems to bounce around fairly randomly but, over time, that moving dot
+    forms a stable pattern.
+    <p>
+    To see what's going on, set up the parameters of the animation as follows:
+    set the signal to just "1 * sin(5&pi;t + 0)", with the other two components
+    having magnitdude zero. Then set the three spinnors to have frequences 4, 5,
+    and 6. You'll see that the spinnor whose frequency matches the sine wave's
+    frequency is off-center, while the other two are symmetrical.
+    <p>
+    The reason for the sample trace being off-center is that, as the the signal and
+    spinnor move together, the spinnor points in one direction when the signal
+    is positive, but in the opposite direction when the signal is negative. Just
+    as two negatives multiply to give a positive, so a negative displacement in
+    an opposite direction is equivalent to a positive displacement in the same
+    direction.
+    <p>
+    The asymmetry is the key to the DFT. If you sample a signal at a specific
+    frequency, and average the samples, a non-zero average value indicates that
+    there is energy at that frequency. The more off center the sample, the more
+    energy is focused at just that one frequency.
+    <p>
+    If this seems to make sense (or even if it doesn't), try adding more
+    frequencies into the signal to see how the patterns are effected. Another
+    thing you might try, with just a single frequency in the signal, is to sample it
+    slightly above or below that frequency (e.g. 4.9 and 5.1 around a 5.0 tone)
+    to see how long it takes to average out the nearby tone.
+    <div id="fourier_main">
+      <hr>
+      <p style="background-color:#800000; color:#ffff00; width: 50%">
+      Loading animation: if the static image doesn't go away almost
+      immediately then you're probably using an ancient
+      browser such as Internet Explorer, on which it doesn't work.
+      </p>
+      <img src=fourier.png alt="static screenshot for ancient browsers">
+    </div>
+
+    <hr>
+    <table border=0 width=1000>
+      <tr>
+        <td width=400> Created June 2012 by
+          <a href="https://plus.google.com/108030325771614004712?rel=author">
+            Dave Whipp
+          </a>
+          <br>
+          (<a href=.>index</a>)
+          (<a href=/>home</a>)
+        </td>
+        <td width=300>
+          <a href=https://plus.google.com/u/0/108030325771614004712/posts/gwC9neZ7bjn>Comments</a>
+        </td>
+        <td width=300><g:plusone></g:plusone></td>
+      </tr>
+    </table>
+  </body>
+</html> 

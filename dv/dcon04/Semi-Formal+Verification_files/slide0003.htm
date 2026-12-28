@@ -1,0 +1,271 @@
+<html xmlns:v="urn:schemas-microsoft-com:vml"
+xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:p="urn:schemas-microsoft-com:office:powerpoint"
+xmlns:oa="urn:schemas-microsoft-com:office:activation"
+xmlns="http://www.w3.org/TR/REC-html40">
+
+<head>
+<meta http-equiv=Content-Type content="text/html; charset=windows-1252">
+<meta name=ProgId content=PowerPoint.Slide>
+<meta name=Generator content="Microsoft PowerPoint 10">
+<link id=Main-File rel=Main-File href="../Semi-Formal+Verification.htm">
+<link rel=Preview href=preview.wmf>
+<!--[if !mso]>
+<style>
+v\:* {behavior:url(#default#VML);}
+o\:* {behavior:url(#default#VML);}
+p\:* {behavior:url(#default#VML);}
+.shape {behavior:url(#default#VML);}
+v\:textbox {display:none;}
+</style>
+<![endif]-->
+<title>Next-Generation Verification: Roadblocks and Enablers</title>
+<meta name=Description content="2/9/2004: Verification Problems">
+<link rel=Stylesheet href="master06_stylesheet.css">
+<![if !ppt]>
+<style media=print>
+<!--.sld
+	{left:0px !important;
+	width:6.0in !important;
+	height:4.5in !important;
+	font-size:107% !important;}
+-->
+</style>
+<script src=script.js></script><script><!--
+if( !IsNts() ) Redirect( "PPTSld" );
+//--></script><!--[if vml]><script>g_vml = 1;
+</script><![endif]--><![endif]><o:shapelayout v:ext="edit">
+ <o:idmap v:ext="edit" data="6"/>
+</o:shapelayout>
+</head>
+
+<body lang=EN-US style='margin:0px;background-color:black'
+onclick="DocumentOnClick()" onresize="_RSW()" onload="LoadSld()"
+onkeypress="_KPH()">
+
+<div id=SlideObj class=sld style='position:absolute;top:0px;left:0px;
+width:534px;height:400px;font-size:16px;background-color:white;clip:rect(0%, 101%, 101%, 0%);
+visibility:hidden'><p:slide coordsize="720,540"
+ colors="#FFFFFF,#000000,#808080,#000000,#BBE0E3,#333399,#009999,#99CC00"
+ masterhref="master06.xml">
+ <p:shaperange href="master06.xml#_x0000_s15361"/><![if !vml]><img
+ src="master06_background.jpg" v:shapes="_x0000_s15361" style='position:absolute;
+ top:0%;left:0%;width:100.0%;height:100.0%'><![endif]><![if !ppt]><p:shaperange
+  href="master06.xml#_x0000_s15364"/>
+ <div v:shape="_x0000_s15364" class=O>
+ <div style='mso-line-spacing:"100 50 0";position:absolute;top:96.25%;
+ left:5.99%;width:17.41%;height:2.0%'><span style='font-size:44%;color:silver'><b>NVIDIA
+ CONFIDENTIAL</b></span></div>
+ </div>
+ <![endif]><p:shaperange href="master06.xml#_x0000_m15362"/><v:shape id="_x0000_s6146"
+  type="#_x0000_m15362" style='position:absolute;left:48pt;top:54pt;width:628pt;
+  height:84pt' o:userdrawn="f">
+  <v:fill o:detectmouseclick="f"/>
+  <v:stroke o:forcedash="f"/>
+  <o:lock v:ext="edit" text="f"/>
+  <p:placeholder type="title"/></v:shape><p:shaperange
+  href="master06.xml#_x0000_m15363"/><v:shape id="_x0000_s6147" type="#_x0000_m15363"
+  style='position:absolute;left:48pt;top:162pt;width:629pt;height:330pt'
+  o:userdrawn="f">
+  <v:fill o:detectmouseclick="f"/>
+  <v:stroke o:forcedash="f"/>
+  <o:lock v:ext="edit" text="f"/>
+  <p:placeholder type="body" position="1"/></v:shape>
+ <div v:shape="_x0000_s6146" class=T style='position:absolute;top:14.5%;
+ left:7.67%;width:85.39%;height:6.75%'>Verification Problems</div>
+ <div v:shape="_x0000_s6147" style='tab-stops:4.0625in'>
+ <div class=B style='position:absolute;top:30.75%;left:7.67%;width:85.58%;
+ height:5.75%'><span style='position:absolute;top:4.34%;left:5.03%;width:94.74%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-4.76%;left:-5.31%;
+ width:5.31%;height:109.52%'><![endif]></span></span>correctness of tests
+ (false pass, false fail)&#13;</span></div>
+ <div class=B style='position:absolute;top:37.0%;left:7.67%;width:85.58%;
+ height:5.75%'><span style='position:absolute;top:4.34%;left:5.03%;width:94.74%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-4.76%;left:-5.31%;
+ width:5.31%;height:109.52%'><![endif]></span></span>completeness of tests&#13;</span></div>
+ <div class=B style='position:absolute;top:43.5%;left:7.67%;width:86.32%;
+ height:5.75%'><span style='position:absolute;top:4.34%;left:4.98%;width:94.79%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-4.76%;left:-5.26%;
+ width:5.26%;height:109.52%'><![endif]></span></span>high-level intent vs.
+ implementation details&#13;</span></div>
+ <div class=B1 style='position:absolute;top:49.25%;left:13.29%;width:79.96%;
+ height:5.5%'><span style='position:absolute;top:4.54%;left:4.91%;width:95.08%;
+ height:86.36%'><span style='font-weight:normal'><span class=B1B><![if !ppt]><img
+ src=bullet002.gif alt="*" style='position:absolute;top:-5.26%;left:-5.17%;
+ width:5.41%;height:115.78%'><![endif]></span></span>transaction level
+ non-determinism&#13;</span></div>
+ <div class=B style='position:absolute;top:55.25%;left:7.67%;width:85.58%;
+ height:5.75%'><span style='position:absolute;top:4.34%;left:5.03%;width:94.74%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-4.76%;left:-5.31%;
+ width:5.31%;height:109.52%'><![endif]></span></span>initialization to
+ non-reset states&#13;</span></div>
+ <div class=B style='position:absolute;top:61.5%;left:7.67%;width:85.58%;
+ height:5.75%'><span style='position:absolute;top:8.69%;left:5.03%;width:94.74%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-9.52%;left:-5.31%;
+ width:5.31%;height:109.52%'><![endif]></span></span>leveraging verification
+ &#13;</span></div>
+ <div class=B style='position:absolute;top:68.0%;left:7.67%;width:85.58%;
+ height:5.75%'><span style='position:absolute;top:4.34%;left:5.03%;width:94.74%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-4.76%;left:-5.31%;
+ width:5.31%;height:109.52%'><![endif]></span></span>alignment with (RTL)
+ design flow&#13;</span></div>
+ <div class=B style='position:absolute;top:74.25%;left:7.67%;width:85.58%;
+ height:5.75%'><span style='position:absolute;top:8.69%;left:5.03%;width:94.74%;
+ height:91.3%'><span style='font-weight:normal'><span class=BB><![if !ppt]><img
+ src=bullet001.gif alt="*" style='position:absolute;top:-9.52%;left:-5.31%;
+ width:5.31%;height:109.52%'><![endif]></span></span>legacy</span></div>
+ </div>
+</p:slide></div>
+
+<![if !ppt]>
+
+<div id=NotesObj style='display:none'>
+
+<table style='color:white' border=0 width="100%">
+ <tr>
+  <td width=5 nowrap></td>
+  <td width="100%"></td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>To understand if semi-formal
+  is the right solution, we need to understand the problem its trying to
+  address. This is not necessarily clear. A good starting point is to
+  understand the current strengths and weaknesses of your verification
+  methodology; and, just as important, how those strengths and weaknesses are
+  impacting the architectures and your design team can safely explore. A
+  verification problem is most clearly seen if a weakness in that area is
+  adversely effecting your designs (note that I choose to frame this in terms
+  of design-freedoms, not schedule risk. The reason is that schedule risk is an
+  amorphous concept, whereas “we can’t design the product that market requires”
+  is much more tangible).</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>But there are some
+  verification problems that are fundamental: If a test says pass for a broken
+  design, you’re in trouble. Even more so if your coverage meter is sitting at
+  100%. False fails, in contrast, just waste time. Even with good tests and
+  high coverage, we all know that bugs will find the places that you miss.
+  Design complexity is limited by the resolution of the tests.</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>Some verification
+  methodologies focus on unit-level details, but have problems with high level
+  functionality. Others are good at big-picture, but survive only because of a
+  high level of reuse of known-good components. Again, your architecture is
+  limited by what you can verify. A particular favorite of mine (ref last
+  year’s paper) is the issue of transaction-level races (cycle accurate model
+  resolves them but doesn’t scale to big designs; transaction models capture
+  high level races, but can’t predict the outcome)</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>Finally, some devices have
+  complex initialization sequences that, without a suitable verification
+  methodology, will eat cpu cycles like there’s no tomorrow. If you can’t init
+  at time zero, you’ll limit the level of verification you can achive (in given
+  time) and thus limit the design complexity.</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>Anecdote: about 5 years ago
+  I was working for SoC company. I was writing tests, in ARM assemly, to test
+  various system, components. Later, I became an apps engineer (for the same
+  product). Customer asked how to program DMA for flyby xfer from UART … I had
+  written a test that did just that: so I get the tests, add some comments and
+  send it to the customer. It didn’t take long before this approach became
+  company policy – and then we discovered that about one in five tests were bad
+  (false-pass, or potential for false-pass). So at the end of the day, merging
+  apps and verif strengthened both. Problem with many modern approaches is that
+  this type of synergy becomes more difficult</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>Final points (I’ll probaly
+  skip them in actual presentation due to time contraints) – verif and design
+  need to move together – if one gets ahead of the other, then assumptions
+  creep in.</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><font face=Arial size=1>Finally, the thing that can
+  really kill innovation in verification is legacy. We must never regress
+  against a previous release of the product, so we can’t throw away tests. This
+  is one of the biggest advantages that a startup has. Even a new product in a
+  big company will suffer from the understandable desire to reuse
+  infrastructure developed for previous chips … I always strive for an
+  evolutionary approach</font><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=1></td>
+  <td align=left colspan=1><br>
+  </td>
+ </tr>
+</table>
+
+</div>
+
+<![endif]>
+</body>
+
+</html>

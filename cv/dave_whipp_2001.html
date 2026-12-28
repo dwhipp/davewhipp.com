@@ -1,0 +1,170 @@
+<HTML>
+<HEAD>
+  <TITLE>Previous Resume of David Whipp</TITLE>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</HEAD>
+
+<BODY BGCOLOR=wheat>
+
+
+<H1>Previous Resume of David Whipp</H1>
+<p><b>Note:</b> This document is historical: I have kept it as a memory. My current resume is available <a href=".">here</a>
+<H2><A NAME="personal"></A>Personal Details </H2>
+<P>
+<TABLE border=0>
+    <TR>
+	<TD>
+	    <B>Name:</B> David Peter Whipp
+	    <BR>
+	    <B>Nationality:</B> British (H1B Visa)
+	    <BR>
+	    <B>Address:</B>  Santa Clara. CA.
+	</TD>
+	<TD>
+	    <B>Email:</B> <A HREF="mailto:dave@whipp.name" TARGET="_top">dave@whipp.name</A><BR>
+	    <B>Web:</B> <A HREF="http://dave.whipp.name" TARGET="_top">http://dave.whipp.name</A> 
+	    <BR>
+	    <BR>
+	</TD>
+    </TR>
+</TABLE>
+
+<P><BR>
+
+<HR>
+<H2><A NAME="emp"></A>Employment</H2>
+<H3>November 2000 - current: <a href=http://www.fast-chip.com>Fast-Chip</a>, Sunnyvale. CA.</H3>
+<B>Job Title:</B> Senior Verification Engineer<p>
+In this job I have lead our verification team in the evolution our verification capability.
+<ul>
+<li>Took over responsibility for verification infrastructure: a C-simulator vs RTL system. Made numerous enhancements to our test-script language and testbench BFMs/monitors. Coordinated the work of other team members for the evolution of the infrastructure.
+<li>Enhanced existing C-simulator from a sequential functional model to a transaction oriented model that is capable of duplicating the full parallel behaviour of the hardware. Other team members are now using this framework when adding new features.
+<li>Initiated a UML/XML based modeling methodology for ongoing development of our golden models. (Note: this is a long term interest of mine: any future employment should enable me to continue researching better ways of building models)
+</ul>
+<H3>January 1999 - October 2000: <a href=http://www.infineon.com/tricore>Infineon Technologies Corp.</a> San Jose. CA. </H3>
+<UL>
+	<LI>Porting &amp; Productization of cycle level model (of uC core): we had a cycle precision golden model which we used for internal verification, on Unix. This golden model became a deliverable for customer use for high speed simulation on both Unix and NT platforms. Production of a verified common code base (including build process) that produces the model as a DLL for NT and a lib.so for Unix. 
+	<LI>Performance modelling for branch prediction and cache configuration, including effects of multitasking: Most benchmarks look at performance for a specific type of application. The purpose of TriCore is to allow DSP and C-style processes to run on a single core. I wrote performance models and stimulated them with a trace-file splicer that emulated the effects of a multitasking kernel. 
+	<LI>Verification (and specification) of FPU coprocessor: being involved from the start of the project, I was able to write a golden model of an FPU that co-evolved with the written specification. The aim of the FPU was to act as a hardware accelerator for the software IEEE library -- the FPU itself did not need to be compliant. The model was used to optimise the interface between the hardware and software: the aim was to optimise the assembler code within a specific hardware budget. The model was later evolved into the reference model for RTL verification. 
+	<LI>Verification of Cache Controller in Tricore-based microcontroller: The cycle model and RTL were nearly complete, and a set of tests were required to verify these. I wrote a Perl based test generator that combined scenarios with data sets to produce self-checking TriCore assembler programs (The Perl included the expected-result generator to enable it to generator the code that checked the results). 
+	<LI>Set up regression system using LSF: realising that the existing verification system was ad-hoc and becoming unusable, I wrote (c++) a flexible tool to manage the process of running tests and regressions. It maintains an audit trail, distributes simulations (and test-generation) using LSF, optimises Leapfrog simulations (eliminates startup time for most tests) and provides a powerful query mechanism for viewing results. In addition it can be used to recreate failed tests for debug.
+</UL>
+<H3>August 1998 - January 1999: Siemens AG, Munich, Germany. </H3>
+<P>Worked on testing of automotive microcontroller: memories and scan chains. 
+<H3>1989 - July 1998: Mitel Semiconductor, Plymouth, UK.</H3>
+<P>(February 1998: Mitel acquired GEC Plessey Semiconductors) 
+<P>November 1997 - July 1998: ASIC Systems Embedded Systems Group: Hardware Design Engineer 
+<UL>
+	<LI>Microcontroller System Testing (using C, ARM assembly and VHDL for test benches) 
+	<LI>Tools for analysing test data, IAL-to-C Inverse Assembler Translator. 
+</UL>
+October 1996 - November 1997: ASIC Systems Embedded Systems Group, Systems Applications Engineer 
+<UL>
+	<LI>Support for ARM based microcontrollers 
+	<LI>Intranet and WWW support information librarian (HTML, Java, JavaScript) 
+	<LI>Software (IAL): HP Logic Analyser Inverse Assembler 
+</UL>
+April 1996 - October 1996: Microprocessor Business Unit 
+<UL>
+	<LI>Macrocell Modelling using the Shlaer-Mellor method 
+	<LI>PCMCIA Macrocell development - included integration of Leapfrog and SES Objectbench simulators 
+	<LI>Software (Perl): Bus Slave generator 
+</UL>
+October 1993 - April 1996: CMOS Capability 
+<UL>
+	<LI>Layout Abstract Generation (Cadence Skill, Abgen) 
+	<LI>Automated Microcell Characterisation Software (C, Lex/Yacc; Spectre simulator) 
+	<LI>Implementation of ERC (Electrical Rules Checks) Software 
+	<LI>Design Library Management Software (tcl, C, xdr (Sun RPC)) 
+</UL>
+1989 - 1993: Sponsored Student 
+<UL>
+	<LI>Student and graduate training schemes 
+</UL>
+<HR>
+<H2><A NAME="edu"></A>Education</H2>
+<H3>1989 - 1993: UMIST, Manchester</H3>
+<P><B>First Class Honours degree of MEng in Microelectronic Systems Engineering.</B> 
+<UL>
+	<LI>IBM Prize for best managed final year project team. 
+	<LI>Final year options: Parallel &amp; Real Time Systems; Information Systems Modelling; Automated Synthesis Techniques for VLSI; Computer Vision Systems. 
+	<LI>Final year project: A Domestic Equipment Display Reader for Blind People. 
+</UL>
+<H3>1982 - 1989: The Wallasey School, Wirral</H3>
+<UL>
+	<LI><B>'A' Levels (1989):</B> Maths (A), Further Maths (B), Physics (B), Chemistry (B), General Studies (B). 
+	<LI><B>'AO' Levels (1988):</B> Maths (A), General Paper (C). 
+	<LI><B>'O' Levels (1987):</B> English Language (A), Maths (A), Physics (A), Control technology (A), Computer Studies (A), Chemistry (B), History (C), Art (C) 
+</UL>
+<HR>
+<H2><A NAME="papers"></A>Papers and Presentations</H2>
+<DL>
+	<DT>"Experiences with RTL-Synchronized Transaction Reference Models" 
+	<DD>Paper and Presentation at DesignCon 2003
+
+	<DT>"Bottom-Up Modeling" 
+	<DD>Presentation at Shlaer-Mellor User Group Conference (SMUG'02)
+
+	<DT>"Constructing High Level Macrocell Models using the Shaler-Mellor Method" 
+	<DD>Paper and Presentation at GPS Internal Technical Conference 
+	<DD>Paper and Poster at European Solid State Circuits Conference (ESSCIRC'97) <BR>
+
+	<DT>"Splitting Domains and Constructing Bridges" 
+	<DD>Paper and Presentation at Shlaer-Mellor User Group Conference (SMUG'97) 
+</DL>
+<HR>
+<H2><A NAME="skills"></A>Tools and Techniques</H2>
+<DL>
+	<DT>System Modeling 
+	<DD>Shlaer-Mellor OOA and RD
+	<DD>OOD with GOF patterns; UML notation 
+	<DD>SES Objectbench and Aonix StP CASE Tools
+	<DD>'E' Language / Specman<BR>
+
+	<DT>General Software Implementation 
+	<DD>C, C++, Perl, Java. Fifos and Sockets.
+
+	<DT>Embedded Software Implementation 
+	<DD>C, ARM Assembler, Tricore Assembler 
+	<DD>HP Logic Analyser <BR>
+
+	<DT>Hardware Description Languages 
+	<DD>VHDL and Verilog.
+	<DD>Greenlight's "Pivot" perl interface to vlog PLI
+	<DD>Exposure to SystemC, CynLib and TestBuilder C++ frameworks
+
+	<DT>Scripting 
+	<DD>Perl, Tcl, Sed/Awk, csh. Skill (Cadence) <BR>
+
+	<DT>Internet Programming 
+	<DD>HTML, Java, CGI, XML 
+
+	<DT>Miscellaneous 
+	<DD>IAL (HP Logic Analyser programming language) 
+	<DD>Abgen (Cadence layout manipulation tool) 
+	<DD>System V IPC and network programming 
+	<DD>LSF and Condor job queuing systems
+	<DD>CVS, Continuus and Clearcase configuration management 
+	<DD>MS Office, FrameMaker, Visio 
+</DL>
+<HR>
+<H2><A NAME="interests"></A>Interests</H2>
+<DL>
+	<DT>Advanced Driving 
+	<DD>I have an active interest in driver training and teach Advanced Driving Techniques for improved road safety <BR>
+
+	<DT>Psychology 
+	<DD>An interesting counterpoint to solid computation; I took evening classes in the subject (gaining grade A GCSE) <BR>
+
+	<DT>Artificial Life &amp; Artificial Intelligence 
+	<DD>A long standing interest of mine has been the twin fields of artificial life and artificial intelligence. I selected a neural network project at University and have subsequently maintained an interest in this area. 
+</DL>
+<BR>
+
+<HR>
+<P><BR>
+<A HREF="index.html">Back</A> to my Home Page.   
+
+</BODY>
+
+</HTML>

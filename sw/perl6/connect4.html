@@ -1,0 +1,518 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>connect4.p6</title>
+<meta name="Generator" content="Vim/7.1">
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body bgcolor="#ffffff" text="#000000">
+
+    <font color="#000000">
+    <h1>Perl6: a simple implementation of the game &quot;Connect 4!&quot;</h1>
+<p>
+This is my first non-trivial program in Perl6. I had been experimenting with the Microsoft <a href="http://www.microsoft.com/technet/scriptcenter/funzone/games/default.mspx">Winter Scripting Games</a> to get a feel for the language using <a href="http://rakudo.org">Rakudo</a> (version 34768 : Dec 31, 2008), but wanted something a little less trivial. At about the same time, I was playing with my new Tivo, and found a game there that it calls &quot;Skulls and Bones&quot; -- but which I have always known as &quot;Connect 4&quot;
+<p>
+The goal of that game is to create a line of 4 of your tokens before you opponent does. The board is 7x7 on a vertical plane: you play in one of the seven columns, and the counter comes to rest in the lowest available row of that column.
+<p>
+I started by writing a simple computer player. Nothing hi-tech: it simply selects a random move from a set that it winnow down by looking ahead one or two moves to see if it can win or if it can prevent its opponent from winning. It started out as a procedural script, but then I refactored it to use P6 classes -- and enable different &quot;Player&quot; subclasses that have different strategies: one such subclass uses the strategy: ask the user.
+<p>
+The conversion of the code to html was done using <a href="http://www.vim.org">vim</a> with Luke Palmer's perl-6 syntax highlighting module
+<hr>
+<br>
+</font>
+
+<font color="#a52a2a">class</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">token</font>&nbsp;{ <font color="#a52a2a">...</font>&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">highlighter_token</font>&nbsp;{ <font color="#a52a2a">...</font>&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">get_move</font>( <span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font>&nbsp;) { <font color="#a52a2a">...</font>&nbsp;}<br>
+}<br>
+<br>
+<font color="#a52a2a">class</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">HumanPlayer</font></span>&nbsp;<font color="#a020f0">is</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Str</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Str</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">highlighter_token</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">get_move</font>( <span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font>&nbsp;) {<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">legal_moves</font></span>( <font color="#a52a2a">self</font>&nbsp;)<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">loop</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">Enter column number for </font>{<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font>}<font color="#ff00ff">&nbsp;to play:</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">user_input</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#a52a2a">=</font><font color="#0000ff">$</font><font color="#ff00ff">*</font><font color="#0000ff">IN</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">first</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>&nbsp;<font color="#a52a2a">==</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">user_input</font><font color="#a52a2a">-</font><font color="#ff00ff">1</font>&nbsp;} <font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">else</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">move must be a legal (not full) column number</font><font color="#ff00ff">&quot;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+<br>
+<font color="#a52a2a">class</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">ComputerPlayer</font></span>&nbsp;<font color="#a020f0">is</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;{<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Str</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Str</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">highlighter_token</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">look_ahead</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">get_move_choices</font>&nbsp;( <span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">debug</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#ff00ff">1</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">legal_moves</font></span>( <font color="#a52a2a">self</font>&nbsp;)<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">look_ahead</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">0</font>&nbsp;<font color="#a52a2a">&amp;&amp;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">grep</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">is_winning_move</font></span>&nbsp;} <font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">winning_moves</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">'</font><font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font><font color="#ff00ff">' has winning moves: </font>{<font color="#0000ff">@</font><font color="#0000ff">winning_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">map</font>({<font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>&nbsp;<font color="#a52a2a">+</font>&nbsp;<font color="#ff00ff">1</font>})}<font color="#ff00ff">&quot;</font>&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">debug</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">0</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">winning_moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">elsif</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">look_ahead</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">1</font>&nbsp;<font color="#a52a2a">&amp;&amp;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">grep</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#a52a2a">!</font>&nbsp;<font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">gives_opponent_a_winning_move</font></span>&nbsp;} <font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">ok_moves</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">look_ahead</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">2</font>&nbsp;<font color="#a52a2a">&amp;&amp;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">ok_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">grep</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">gives_opponent_only_losing_moves</font></span>&nbsp;} <font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">better_moves</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">'</font><font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font><font color="#ff00ff">' likes to play one of </font>{<font color="#0000ff">@</font><font color="#0000ff">better_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">map</font>({<font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>&nbsp;<font color="#a52a2a">+</font>&nbsp;<font color="#ff00ff">1</font>})}<font color="#ff00ff">&quot;</font>&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">debug</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">0</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">better_moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">else</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">'</font><font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font><font color="#ff00ff">' should play one of </font>{<font color="#0000ff">@</font><font color="#0000ff">ok_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">map</font>({<font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>&nbsp;<font color="#a52a2a">+</font>&nbsp;<font color="#ff00ff">1</font>})}<font color="#ff00ff">&quot;</font>&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">debug</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">0</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">ok_moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">else</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">'</font><font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">token</font><font color="#ff00ff">' has no move preference</font><font color="#ff00ff">&quot;</font>&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">debug</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">0</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">get_move</font>( <span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">where</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#a52a2a">|</font>&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">get_move_choices</font></span>(<font color="#0000ff">$</font><font color="#0000ff">game</font>)<font color="#a52a2a">.</font><font color="#a52a2a">pick</font>()<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+<br>
+<font color="#a52a2a">class</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Str</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">current_levels</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">clear_board</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font><font color="#a52a2a">.</font><font color="#a52a2a">elems</font>&nbsp;<font color="#a52a2a">!=</font>&nbsp;<font color="#ff00ff">2</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">die</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">invalid game spec: </font>{<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font>}<font color="#ff00ff">&nbsp;-- expencted list of two elems, each is either strength or 'H' for human</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;()<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font>[<font color="#ff00ff">0</font>] <font color="#a52a2a">eq</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">H</font><font color="#ff00ff">&quot;</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font><font color="#a52a2a">.</font><font color="#a52a2a">push</font><font color="#a52a2a">:</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">HumanPlayer</font></span><font color="#a52a2a">.</font><font color="#a52a2a">new</font>( <font color="#ff00ff">token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">X</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">highlighter_token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">*</font><font color="#ff00ff">&quot;</font>&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">else</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font><font color="#a52a2a">.</font><font color="#a52a2a">push</font><font color="#a52a2a">:</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">ComputerPlayer</font></span><font color="#a52a2a">.</font><font color="#a52a2a">new</font>( <font color="#ff00ff">token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">X</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">highlighter_token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">*</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">look_ahead</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font>[<font color="#ff00ff">0</font>] )<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font>[<font color="#ff00ff">1</font>] <font color="#a52a2a">eq</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">H</font><font color="#ff00ff">&quot;</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font><font color="#a52a2a">.</font><font color="#a52a2a">push</font><font color="#a52a2a">:</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">HumanPlayer</font></span><font color="#a52a2a">.</font><font color="#a52a2a">new</font>( <font color="#ff00ff">token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">O</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">highlighter_token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">@</font><font color="#ff00ff">&quot;</font>&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">else</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font><font color="#a52a2a">.</font><font color="#a52a2a">push</font><font color="#a52a2a">:</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">ComputerPlayer</font></span><font color="#a52a2a">.</font><font color="#a52a2a">new</font>( <font color="#ff00ff">token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">O</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">highlighter_token</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">@</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">look_ahead</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#ff00ff">.</font><font color="#0000ff">player_types</font>[<font color="#ff00ff">1</font>] )<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;(<font color="#a52a2a">^</font><font color="#ff00ff">7</font>)<font color="#a52a2a">.</font><font color="#a52a2a">map</font>({[ <font color="#ff00ff">&quot;&quot;</font>&nbsp;<font color="#a52a2a">xx</font>&nbsp;<font color="#ff00ff">7</font>&nbsp;]})<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">current_levels</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#ff00ff">0</font>&nbsp;<font color="#a52a2a">xx</font>&nbsp;<font color="#ff00ff">7</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">other_player</font>( <span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">who</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font><font color="#a52a2a">.</font><font color="#a52a2a">first</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#0000ff">$</font><font color="#0000ff">_</font>&nbsp;<font color="#a52a2a">!===</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">who</font>&nbsp;}<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">next_available_row_of_column</font>( <font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;(<font color="#0000ff">@</font><font color="#0000ff">board</font>[<font color="#ff00ff">6</font>][<font color="#0000ff">$</font><font color="#0000ff">column</font>]) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">die</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">illegal move: </font><font color="#0000ff">$</font><font color="#0000ff">column</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">current_levels</font>[<font color="#0000ff">$</font><font color="#0000ff">column</font>]<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">multi</font>&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">set_board_state</font>( <span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font>&nbsp;<font color="#a52a2a">;;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">value</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">who</font></span><font color="#a52a2a">.</font><font color="#a52a2a">token</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font>[<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">row</font></span>][<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>] <font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">value</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">multi</font>&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">set_board_state</font>( <font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">row</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>&nbsp;<font color="#a52a2a">;;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">value</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font>[<font color="#0000ff">$</font><font color="#0000ff">row</font>][<font color="#0000ff">$</font><font color="#0000ff">column</font>] <font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">value</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">play_move</font>( <span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">set_board_state</font></span><font color="#a52a2a">:</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">++</font><font color="#0000ff">@</font><font color="#0000ff">current_levels</font>[<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>]<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">undo_move</font>( <span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">set_board_state</font></span><font color="#a52a2a">:</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">&quot;&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">--</font><font color="#0000ff">@</font><font color="#0000ff">current_levels</font>[<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span>]<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">scan_for_win</font>( <span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">fn</font>&nbsp;) {<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">token</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">who</font></span><font color="#a52a2a">.</font><font color="#a52a2a">token</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">column</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">row</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">row</font></span><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#a52a2a">-</font><font color="#ff00ff">1</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">0</font><font color="#a52a2a">,</font>&nbsp;<font color="#a52a2a">+</font><font color="#ff00ff">1</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">diag</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">winning_points</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#a52a2a">-</font><font color="#ff00ff">1</font><font color="#a52a2a">,</font>&nbsp;<font color="#a52a2a">+</font><font color="#ff00ff">1</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">left_right</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#ff00ff">1</font>&nbsp;<font color="#a52a2a">..</font>&nbsp;<font color="#ff00ff">3</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">delta_x</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">x</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>&nbsp;<font color="#a52a2a">+</font>&nbsp;( <font color="#0000ff">$</font><font color="#0000ff">delta_x</font>&nbsp;<font color="#a52a2a">*</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">left_right</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">y</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">row</font>&nbsp;<font color="#a52a2a">+</font>&nbsp;( <font color="#0000ff">$</font><font color="#0000ff">delta_x</font>&nbsp;<font color="#a52a2a">*</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">left_right</font>&nbsp;<font color="#a52a2a">*</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">diag</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">last</font>&nbsp;<font color="#a52a2a">unless</font>&nbsp;<font color="#ff00ff">0</font>&nbsp;<font color="#a52a2a">&lt;=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">x</font>&nbsp;<font color="#a52a2a">&lt;=</font>&nbsp;<font color="#ff00ff">6</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">last</font>&nbsp;<font color="#a52a2a">unless</font>&nbsp;<font color="#ff00ff">0</font>&nbsp;<font color="#a52a2a">&lt;=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">y</font>&nbsp;<font color="#a52a2a">&lt;=</font>&nbsp;<font color="#ff00ff">6</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">last</font>&nbsp;<font color="#a52a2a">unless</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font>[<font color="#0000ff">$</font><font color="#0000ff">y</font>][<font color="#0000ff">$</font><font color="#0000ff">x</font>] <font color="#a52a2a">eq</font>&nbsp;<font color="#ff00ff">$</font><font color="#ff00ff">token;</font><br>
+<font color="#ff00ff">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;push @winning_points, [</font><font color="#ff00ff">$</font><span style="background-color: #ffffff"><font color="#000000">y</font></span><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">x</font>]<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#0000ff">fn</font>( <font color="#0000ff">@</font><font color="#0000ff">winning_points</font>&nbsp;) <font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">winning_points</font>&nbsp;<font color="#a52a2a">&gt;=</font>&nbsp;<font color="#ff00ff">3</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">row</font>&nbsp;<font color="#a52a2a">&gt;</font>&nbsp;<font color="#ff00ff">2</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">winning_points</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;(<font color="#ff00ff">1</font><font color="#a52a2a">..</font><font color="#ff00ff">3</font>)<font color="#a52a2a">.</font><font color="#a52a2a">map</font><font color="#a52a2a">:</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">delta_y</font>&nbsp;{ [<font color="#0000ff">$</font><font color="#0000ff">row</font>&nbsp;<font color="#a52a2a">-</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">delta_y</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>] }<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">winning_points</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">p</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff0000"># </font><span style="background-color: #ffff00"><font color="#0000ff">TODO</font></span><font color="#ff0000">: @board[ [;] @p ] eq $token</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;(<font color="#0000ff">$</font><font color="#0000ff">y</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">x</font>)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<font color="#0000ff">$</font><font color="#0000ff">y</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">x</font>) <font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">p</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#a52a2a">unless</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font>[<font color="#0000ff">$</font><font color="#0000ff">y</font>][<font color="#0000ff">$</font><font color="#0000ff">x</font>] <font color="#a52a2a">eq</font>&nbsp;<font color="#ff00ff">$</font><font color="#ff00ff">token;</font><br>
+<font color="#ff00ff">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</font><br>
+<font color="#ff00ff">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><font color="#ff00ff">$</font><span style="background-color: #ffffff"><font color="#000000">fn</font></span>( <font color="#0000ff">@</font><font color="#0000ff">winning_points</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">highlight_position</font>( <span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">,</font>&nbsp;<font color="#a52a2a">*</font><font color="#0000ff">@</font><font color="#0000ff">points</font>&nbsp;) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">set_board_state</font></span><font color="#a52a2a">:</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">#</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">token</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">who</font></span><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">highlighter_token</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">points</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">p</font>&nbsp;{ <font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">set_board_state</font></span><font color="#a52a2a">:</font>&nbsp;<font color="#a52a2a">|</font><font color="#0000ff">@</font><font color="#0000ff">p</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">token</font>&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">display</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;(<font color="#ff00ff">1</font><font color="#a52a2a">..</font><font color="#ff00ff">7</font>)<font color="#a52a2a">.</font><font color="#a52a2a">join</font>(<font color="#ff00ff">&quot;</font><font color="#ff00ff">&nbsp;&nbsp; </font><font color="#ff00ff">&quot;</font>)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">.</font><font color="#a52a2a">map</font>({ <font color="#0000ff">$</font><font color="#0000ff">_</font>&nbsp;<font color="#a52a2a">||</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">-</font><font color="#ff00ff">&quot;</font>&nbsp;})<font color="#a52a2a">.</font><font color="#a52a2a">join</font>(<font color="#ff00ff">&quot;</font><font color="#ff00ff">&nbsp;| </font><font color="#ff00ff">&quot;</font>)<font color="#a52a2a">.</font><font color="#a52a2a">say</font>&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#a52a2a">reverse</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">legal_moves</font>&nbsp;(<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">who</font>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#a52a2a">^</font><font color="#ff00ff">7</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">push</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">moves</font><font color="#a52a2a">,</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Move</font></span><font color="#a52a2a">.</font><font color="#a52a2a">new</font>( <font color="#ff00ff">game</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">who</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">who</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">column</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;<font color="#0000ff">int</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>) <font color="#a52a2a">unless</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">board</font>[<font color="#ff00ff">6</font>][<font color="#0000ff">int</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">column</font>]<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">play_game</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">clear_board</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">display</font></span><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">for</font>&nbsp;<font color="#a52a2a">^</font><font color="#ff00ff">49</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">move_num</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">who</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">players</font>[ <font color="#a52a2a">int</font>( <font color="#0000ff">$</font><font color="#0000ff">move_num</font>&nbsp;<font color="#a52a2a">%</font>&nbsp;<font color="#ff00ff">2</font>&nbsp;) ]<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">where</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">who</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">get_move</font></span>( <font color="#a52a2a">self</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">win</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">where</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">is_winning_move</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#0000ff">where</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">play</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">display</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">if</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">win</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font>{<font color="#0000ff">$</font><font color="#0000ff">who</font><font color="#a52a2a">.</font><font color="#a52a2a">token</font>}<font color="#ff00ff">&nbsp;WINS on move </font>{ <font color="#a52a2a">int</font>(<font color="#0000ff">$</font><font color="#0000ff">move_num</font><font color="#a52a2a">/</font><font color="#ff00ff">2</font>) <font color="#a52a2a">+</font>&nbsp;<font color="#ff00ff">1</font>&nbsp;}<font color="#ff00ff">!</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">DRAW</font><font color="#ff00ff">&quot;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+<br>
+<font color="#a52a2a">class</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Move</font></span>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">game</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">who</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">column</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<font color="#0000ff">Int</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">row</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">has</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Player</font></span>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">other</font><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">row</font>&nbsp;() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">row</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">next_available_row_of_column</font></span>( <font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">column</font>&nbsp;) <font color="#a52a2a">unless</font>&nbsp;<font color="#a52a2a">defined</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">row</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">row</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">perl</font>&nbsp;() { <font color="#ff00ff">&quot;</font><font color="#ff00ff">Move( :who&lt;</font>{<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">who</font><font color="#a52a2a">.</font><font color="#a52a2a">token</font>}<font color="#ff00ff">&gt; :col&lt;</font><font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">column</font><font color="#ff00ff">&gt; :row&lt;</font><font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">row</font><font color="#ff00ff">&gt; )</font><font color="#ff00ff">&quot;</font>&nbsp;}<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">opponent</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">unless</font>&nbsp;<font color="#a52a2a">defined</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">other</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">other</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">other_player</font></span>( <font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">who</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">!</font><font color="#0000ff">other</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">mark_winning_move</font>( ) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">scan_for_win</font></span><font color="#a52a2a">:</font>&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">,</font>&nbsp;<font color="#a52a2a">-&gt;</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">points</font>&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">highlight_position</font></span>( <font color="#a52a2a">self</font><font color="#a52a2a">,</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">points</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">play</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">say</font>&nbsp;<font color="#ff00ff">&quot;</font><font color="#ff00ff">play '</font>{<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">who</font><font color="#a52a2a">.</font><font color="#a52a2a">token</font>}<font color="#ff00ff">' -&gt; </font>{<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">column</font><font color="#a52a2a">+</font><font color="#ff00ff">1</font>}<font color="#ff00ff">&quot;</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">game</font></span><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">play_move</font></span>( <font color="#a52a2a">self</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">mark_winning_move</font></span><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">play_hypothetical</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">game</font></span><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">play_move</font></span>( <font color="#a52a2a">self</font>&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">undo</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">game</font></span><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">undo_move</font></span>( <font color="#a52a2a">self</font>&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">is_winning_move</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">win</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">False</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">scan_for_win</font></span><font color="#a52a2a">:</font>&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">,</font>&nbsp;{ <font color="#0000ff">$</font><font color="#0000ff">win</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">True</font>&nbsp;}<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">win</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">gives_opponent_a_winning_move</font>() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">play_hypothetical</font></span><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">game</font></span><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">legal_moves</font></span>( <font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">opponent</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">other_wins</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#a52a2a">?</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">grep</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">is_winning_move</font></span>&nbsp;}<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">undo</font></span><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">other_wins</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">method</font>&nbsp;<font color="#0000ff">gives_opponent_only_losing_moves</font>() {<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">play_hypothetical</font></span><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">game</font></span><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">legal_moves</font></span>( <font color="#0000ff">$</font><font color="#ff00ff">.</font><font color="#0000ff">opponent</font>&nbsp;)<font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">my</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">other_losing_moves</font>&nbsp;<font color="#a52a2a">=</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">.</font><font color="#a52a2a">grep</font><font color="#a52a2a">:</font>&nbsp;{ <font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">gives_opponent_a_winning_move</font></span>&nbsp;}<font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#a52a2a">self</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">undo</font></span><font color="#a52a2a">;</font><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color="#ff00ff">return</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">other_losing_moves</font>&nbsp;<font color="#a52a2a">==</font>&nbsp;<font color="#0000ff">@</font><font color="#0000ff">legal_moves</font><font color="#a52a2a">;</font><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+<br>
+<font color="#a52a2a">my</font>&nbsp;<span style="background-color: #ffffff"><font color="#000000">Game</font></span>&nbsp;<font color="#0000ff">$</font><font color="#0000ff">game</font><font color="#a52a2a">.=</font><font color="#a52a2a">new</font>( <font color="#ff00ff">player_types</font>&nbsp;<font color="#a52a2a">=&gt;</font>&nbsp;( <font color="#ff00ff">&quot;</font><font color="#ff00ff">H</font><font color="#ff00ff">&quot;</font><font color="#a52a2a">,</font>&nbsp;<font color="#ff00ff">2</font>&nbsp;) )<font color="#a52a2a">;</font><br>
+<font color="#0000ff">$</font><font color="#0000ff">game</font><font color="#a52a2a">.</font><span style="background-color: #ffffff"><font color="#000000">play_game</font></span><font color="#a52a2a">;</font><br>
+<br>
+<hr>
+<font color="#000000">
+<h1>Example Game</h1>
+
+<pre>
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+Enter column number for X to play:
+3
+
+play 'X' -&gt; 3
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | - | - | -
+'O' should play one of 1 2 3 4 5 6 7
+
+play 'O' -&gt; 5
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | O | - | -
+Enter column number for X to play:
+5
+
+play 'X' -&gt; 5
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | X | - | -
+- | - | X | - | O | - | -
+'O' should play one of 1 2 3 4 5 6 7
+
+play 'O' -&gt; 6
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | X | - | -
+- | - | X | - | O | O | -
+Enter column number for X to play:
+3
+
+play 'X' -&gt; 3
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | X | - | -
+- | - | X | - | O | O | -
+'O' should play one of 1 2 3 4 5 6 7
+
+play 'O' -&gt; 4
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | X | - | -
+- | - | X | O | O | O | -
+Enter column number for X to play:
+7
+
+play 'X' -&gt; 7
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | X | - | -
+- | - | X | O | O | O | X
+'O' should play one of 1 2 3 4 5 6 7
+
+play 'O' -&gt; 1
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | X | - | -
+O | - | X | O | O | O | X
+Enter column number for X to play:
+6
+
+play 'X' -&gt; 6
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | X | X | -
+O | - | X | O | O | O | X
+'O' should play one of 4
+
+play 'O' -&gt; 4
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | O | X | X | -
+O | - | X | O | O | O | X
+Enter column number for X to play:
+5
+
+play 'X' -&gt; 5
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | X | - | -
+- | - | X | O | X | X | -
+O | - | X | O | O | O | X
+'O' should play one of 1 2 3 5 6 7
+
+play 'O' -&gt; 7
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | X | - | -
+- | - | X | O | X | X | O
+O | - | X | O | O | O | X
+Enter column number for X to play:
+3
+
+play 'X' -&gt; 3
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | X | - | X | - | -
+- | - | X | O | X | X | O
+O | - | X | O | O | O | X
+'O' should play one of 3
+
+play 'O' -&gt; 3
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | O | - | - | - | -
+- | - | X | - | X | - | -
+- | - | X | O | X | X | O
+O | - | X | O | O | O | X
+Enter column number for X to play:
+4
+
+play 'X' -&gt; 4
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | O | - | - | - | -
+- | - | X | X | X | - | -
+- | - | X | O | X | X | O
+O | - | X | O | O | O | X
+'O' has no move preference
+
+play 'O' -&gt; 7
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | O | - | - | - | -
+- | - | X | X | X | - | O
+- | - | X | O | X | X | O
+O | - | X | O | O | O | X
+Enter column number for X to play:
+4
+
+play 'X' -&gt; 4
+1   2   3   4   5   6   7
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | - | - | - | - | -
+- | - | O | # | - | - | -
+- | - | X | X | * | - | O
+- | - | X | O | X | * | O
+O | - | X | O | O | O | *
+X WINS on move 9!
+</pre>
+
+<br>
+<br>
+<hr>
+<br>
+<a href="/">home</a>
+
+</font>
+</body>
+</html>

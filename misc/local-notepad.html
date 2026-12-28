@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Local Notepad</title>
+    <style>
+        .container { 
+            font-family: sans-serif; 
+            padding: 2rem; 
+            line-height: 1.6; 
+            max-width: 800px; 
+            margin: 0 auto; 
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .editor-area {
+            outline: none;
+            min-height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- This title stays fixed and uneditable -->
+        <h1>Scratchpad</h1>
+        
+        <!-- Only this area below is editable and synced -->
+        <div contenteditable="true" id="editor" class="editor-area"></div>
+    </div>
+</body>
+<script>
+    const editor = document.getElementById('editor');
+
+    // 1. Load initial content
+    editor.innerHTML = localStorage.getItem('local_notes') || 'Type your notes here...';
+
+    // 2. Save content when typing
+    editor.addEventListener('input', () => {
+        localStorage.setItem('local_notes', editor.innerHTML);
+    });
+
+    // 3. Listen for changes made in other tabs
+    window.addEventListener('storage', (event) => {
+        //if (event.key === 'local_notes' && document.activeElement !== editor) {
+            editor.innerHTML = event.newValue;
+        //}
+    });
+</script>
+</html>
